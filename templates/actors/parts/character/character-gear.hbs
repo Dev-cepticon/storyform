@@ -27,7 +27,7 @@
     <h3>Armor</h3>
     <ul class="item-list">
       {{#each items as |item|}}
-      {{#if (equals item.type "armor")}}
+      {{#if (eq item.type "armor")}}
       <li class="item gear-item {{#if item.system.equipped}}equipped{{/if}}" data-item-id="{{item._id}}">
         <img src="{{item.img}}" class="item-img" />
         <span class="item-name">{{item.name}}</span>
