@@ -14,17 +14,17 @@ Keep the browser console (F12) open throughout. When a step says **"Record"**, w
 
 1. In Foundry Setup, **back up your dev world** (world menu → Create Backup, or copy its folder in `Data/worlds`).
 2. **Duplicate the world** and give the copy a name such as `storyform-qa-0.2.5`. Run everything below on the **copy**. Several steps destroy data on purpose.
-3. Launch the copy. Record the Foundry build from Setup → bottom-left version label (expected `13.351`).
+3. Launch the copy. (The probe prints the build. Expect 351.)
 
 ## 1 · API probe (5 min)
 
 4. Log in as GM. Paste the probe into the console and press Enter.
-5. **Record** the five printed lines (copy-paste the console output into the table):
-   - P1 Does `DocumentSheetV2.DEFAULT_OPTIONS.actions` contain `editImage`?
-   - P2 The `ActorSheetV2.prototype._onDropItem` signature (length and first line)
-   - P3 `Handlebars.helpers.concat("a","b")` output
-   - P4 ArrayField casting of `{0:{…},1:{…}}` and of `{name:"x"}`
-   - P5 The `_processFormData` signature
+5. **Record** the five rows of the printed console table (screenshot or copy them):
+   - `P1_build`: Foundry build and system version (expect `13.351 / storyform 0.2.5`)
+   - `P2_dropItem`: start of core `ActorSheetV2#_onDropItem` (does it take `(event, item)`?)
+   - `P3_editImage`: `true` or `false`. Does core already provide portrait editing?
+   - `P4_concat`: expect `ab[object Object]` on 0.2.5 (the bug)
+   - `P5_arrayCast`: how the weapon's property list cleans an index-keyed object
 
 ## 2 · Fixtures, player login, screenshots (15 min)
 
@@ -71,11 +71,11 @@ Do them **in this order**. H3 comes first because it's the data-loss bug. H6 com
 
 | Item | Result (paste or describe) | Reproduced? | Notes / console errors |
 |---|---|---|---|
-| P1 `editImage` in core actions | | — | |
-| P2 `_onDropItem` signature | | — | |
-| P3 `concat("a","b")` | | — | |
-| P4 ArrayField casting | | — | |
-| P5 `_processFormData` signature | | — | |
+| P1_build | | — | |
+| P2_dropItem | | — | |
+| P3_editImage | | — | |
+| P4_concat | | — | |
+| P5_arrayCast | | — | |
 | H3 once-per-turn wiped (S0-06) | class: __ → __ · background: __ → __ | | |
 | H1 concat / debug logs (S0-04) | | | |
 | H4 NPC "DC NaN" (S0-07) | | | |
