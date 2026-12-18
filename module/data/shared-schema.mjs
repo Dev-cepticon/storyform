@@ -28,10 +28,11 @@ export function buildAttributesSchema(fields, { isCharacter = false } = {}) {
       value: new NumberField({ required: true, integer: true, min: 0, max: 5, initial: 5 }),
       max: new NumberField({ required: true, integer: true, min: 0, max: 5, initial: 5 })
     });
-    //Some Special or Boss npc may have hero dice
   } else {
+    // NPCs start with an empty pool (R-08); the GM raises `max` for a special
+    // or Boss NPC. `value` used to start at 5 against a max of 0 (bug B5).
     schema.herodice = new SchemaField({
-      value: new NumberField({ required: true, integer: true, min: 0, max: 5, initial: 5 }),
+      value: new NumberField({ required: true, integer: true, min: 0, max: 5, initial: 0 }),
       max: new NumberField({ required: true, integer: true, min: 0, max: 5, initial: 0 })
     });
     schema.movement= new NumberField({ required: true, integer: true, min: 0, initial: 3 })
