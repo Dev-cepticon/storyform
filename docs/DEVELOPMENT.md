@@ -49,3 +49,12 @@ git commit -am "style: format with prettier"
 ```
 
 Then add that commit's hash to a `.git-blame-ignore-revs` file so `git blame` skips it.
+
+## GitHub milestones, labels and issues
+
+`tools/create-github-issues.mjs` turns a sprint's `ISSUES.md` (kept in the private planning folder) into GitHub milestones, labels and issues using the GitHub CLI (`gh auth login` first). It is a **dry run by default**; add `--apply` to create things. Existing labels, milestones and issue titles are skipped, so it is safe to run again.
+
+```powershell
+node tools/create-github-issues.mjs --file ..\planning\sprints\sprint-00\ISSUES.md          # preview
+node tools/create-github-issues.mjs --file ..\planning\sprints\sprint-00\ISSUES.md --apply  # create
+```
