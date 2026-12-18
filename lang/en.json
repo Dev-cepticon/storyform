@@ -105,6 +105,7 @@
   "STORYFORM.RollFailure": "Failure",
   "STORYFORM.RollCriticalSuccess": "Critical Success!",
   "STORYFORM.RollCriticalFailure": "Critical Failure!",
+  "STORYFORM.Roll.InvalidDamageFormula": "{weapon} has an invalid damage formula \"{formula}\". Damage was not rolled.",
 
   "STORYFORM.HeroDiceSpend": "Spend Hero Dice",
   "STORYFORM.HeroDiceEarn": "Earn Hero Die",

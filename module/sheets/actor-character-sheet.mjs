@@ -227,9 +227,9 @@ export default class StoryformCharacterSheet
     const itemId = target.closest("[data-item-id]").dataset.itemId;
     const item = this.actor.items.get(itemId);
 
-    log("equiping armor: ", item.name)
-
     if (!item) return;
+
+    log("equiping armor: ", item.name)
 
     const isEquipped = item.system.equipped ?? false;
 
