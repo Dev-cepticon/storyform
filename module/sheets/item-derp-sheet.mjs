@@ -52,24 +52,4 @@ export default class StoryformDerpSheet
 
     return context;
   }
-
-  // ── Form Handling ───────────────────────────────────────────────
-  /** @override */
-  static async _processFormData(config, event, formData) {
-
-    log("Processing form data for persistence check...");
-
-    //Expand the flat dot-notation keys into a nested object
-    const data = foundry.utils.expandObject(formData.object);
-
-    log("Expanded Data Payload:", data);
-
-    console.log("Saving")
-    await this.item.update(data);
-
-    return super._processFormData(event, form, formData);
-  }
-
-
-
 }

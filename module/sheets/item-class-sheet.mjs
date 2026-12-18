@@ -67,26 +67,6 @@ export default class StoryformClassSheet
 
 
 
-  // ── Form Handling ───────────────────────────────────────────────
-  /** @override */
-  static async _processFormData(config, event, formData) {
-
-    log("Processing form data for persistence check...");
-
-    //Expand the flat dot-notation keys into a nested object
-    const data = foundry.utils.expandObject(formData.object);
-
-    log("Expanded Data Payload:", data);
-
-    if (data.system?.skillModifiers) {
-      data.system.skillModifiers = Object.values(data.system.skillModifiers);
-    }
-    console.log("Saving")
-    foundry.utils.mergeObject(formData.object, foundry.utils.flattenObject(data));
-    return super._processFormData(config, event, formData);
-  }
-
-
   // ── Actions ───────────────────────────────────────────────
 
   static async _onAddSkillMod(event, target) {
