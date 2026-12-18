@@ -1,0 +1,30 @@
+{
+  "name": "storyform",
+  "private": true,
+  "description": "Development tooling for the Storyform game system for Foundry VTT. Not published to npm.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm run build:css",
+    "build:css": "lessc less/storyform.less storyform.css",
+    "watch": "node tools/watch-css.mjs",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "validate": "node tools/validate.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "package": "node tools/package.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@foundryvtt/foundryvtt-cli": "3.0.5",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "less": "4.9.1",
+    "prettier": "3.10.3"
+  }
+}

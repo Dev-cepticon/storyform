@@ -15,6 +15,12 @@
   },
   "esmodules": ["storyform.mjs"],
   "styles": ["storyform.css"],
+  "flags": {
+    "hotReload": {
+      "extensions": ["css", "hbs", "json"],
+      "paths": ["storyform.css", "templates", "lang"]
+    }
+  },
   "documentTypes": {
     "Actor": {
       "character": {},

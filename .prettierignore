@@ -1,0 +1,17 @@
+# Build output and dependencies
+node_modules/
+dist/
+packs/
+coverage/
+package-lock.json
+storyform.css
+
+# Handlebars: Prettier's glimmer parser can rewrite Foundry template syntax. Format by hand.
+*.hbs
+
+# Binary or archived files
+*.zip
+
+# Private folders (also git-ignored)
+rules/
+planning/
