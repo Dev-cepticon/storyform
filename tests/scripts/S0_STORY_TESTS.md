@@ -63,7 +63,7 @@ globalThis.sfNpc  = game.actors.getName("SF-QA NPC");
 | 1 | `game.storyform.rollSkill(sfNpc, "stealth")`, then Roll with 0 Hero Dice | The card shows **DC 12**. Success only if the total is **13 or more** (R-01). Roll until you've seen both outcomes, or at least check one card's total against the DC. | DC 12, total > DC |
 | 2 | `game.storyform.rollAbilityCheck(sfNpc, "str")` | The card shows "Strength Check" and **DC 14** | ability DC |
 | 3 | On the NPC sheet, change Stealth to 15 and roll again | The card shows **DC 15** | live value |
-| 4 | Roll Melee on `SF-QA Character` | Unchanged: the card shows **DC 8** | character unchanged (C6) |
+| 4 | Roll Melee on `SF-QA Character` | Unchanged: the card's DC equals the Melee DC shown on the sheet (stored 8, plus any origin modifiers) | character unchanged (C6) |
 | 5 | **[team]** `git diff v0.2.5 -- module/data` shows no NPC schema field changes, only `prepareDerivedData` | — | no schema change |
 
 ## S0-08 · NPC Hero Dice default 0, plus the fix macro (H5)
