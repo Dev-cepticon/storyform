@@ -46,16 +46,9 @@
       </div>
     </div>
 
-    {{!-- Once Per Turn --}}
-    <div class="form-group">
-      <label>Once Per Turn</label>
-      <div class="named-block">
-        <input type="text" name="system.oncePerturn.name" value="{{system.oncePerturn.name}}"
-          placeholder="Ability name..." />
-        <textarea name="system.oncePerturn.description"
-          placeholder="Description...">{{system.oncePerturn.description}}</textarea>
-      </div>
-    </div>
+    {{!-- Once per Round actions: an ArrayField, edited one indexed entry at a
+    time (writing `.name` on the array itself wiped the list, S0-06). --}}
+    {{> "systems/storyform/templates/items/parts/origins/origin-actions.hbs" alwaysEdit=true}}
 
     {{!-- Hero Dice Abilities --}}
     <div class="form-group">

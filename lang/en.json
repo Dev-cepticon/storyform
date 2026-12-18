@@ -133,6 +133,11 @@
   "STORYFORM.Config.ClassSettings": "Class Settings",
   "STORYFORM.Origin.Actions": "Origin Actions",
   "STORYFORM.Origin.Modifiers": "Origin Modifiers",
+  "STORYFORM.Origin.OncePerRound": "Once per Round",
+  "STORYFORM.Origin.ActionNamePlaceholder": "Action name",
+  "STORYFORM.Origin.ActionDescriptionPlaceholder": "What the action does",
+  "STORYFORM.Origin.AddAction": "Add action",
+  "STORYFORM.Origin.DeleteAction": "Delete action",
   "STORYFORM.Distance.Square":"Square",
   "STORYFORM.None":"None",
 
