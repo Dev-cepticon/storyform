@@ -126,6 +126,17 @@ export default class StoryformNpcSheet
           CONFIG.STORYFORM.abilities.map(a => [a.key, a.label])
         );
 
+        // actor-npc.hbs renders `enrichedBiography`, but nothing prepared it,
+        // so the NPC biography was blank in view mode and for non-owners (D4).
+        context.enrichedBiography = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+            this.actor.system.details.biography ?? "",
+            {
+                secrets: this.actor.isOwner,
+                rollData: this.actor.getRollData(),
+                relativeTo: this.actor
+            }
+        );
+
         log(`Finished NPC context for ${this.actor.name}`);
 
         return context;

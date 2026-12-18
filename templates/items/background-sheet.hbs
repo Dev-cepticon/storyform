@@ -94,14 +94,15 @@
       <div class="prosemirror-wrapper">
         {{#if @root.editable}}
         {{!-- Remove the inner div; let prose-mirror use the value attribute --}}
-        <prose-mirror name="system.description" value="{{system.description}}" toggled="true" collaborative="false"">
+        <prose-mirror name="system.description" value="{{system.description}}" toggled="true" collaborative="false">
           {{{enrichedDescription}}}
         </prose-mirror>
         {{else}}
-        <div class=" enriched-content editor-content">
+        <div class="enriched-content editor-content">
           {{{enrichedDescription}}}
+        </div>
+        {{/if}}
       </div>
-      {{/if}}
     </div>
 
 

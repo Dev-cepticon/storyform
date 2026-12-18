@@ -107,13 +107,16 @@ export default class StoryformCharacterSheet
     };
 
     // 2. Specialized Logic
-    if (partId === "details") {
+    // The biography is rendered by the "biography" part
+    // (character-biography.hbs). It used to be enriched for "details", so
+    // the read-only view was always blank (D4).
+    if (partId === "biography") {
       context.enrichedBiography = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
         this.actor.system.details.biography ?? "",
         {
           secrets: this.actor.isOwner,
           rollData: this.actor.getRollData(),
-          async: true
+          relativeTo: this.actor
         }
       );
     }

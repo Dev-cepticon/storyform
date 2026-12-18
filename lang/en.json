@@ -42,6 +42,8 @@
   "STORYFORM.AttributeHeroDice": "Hero Dice",
   "STORYFORM.AttributeMovement": "Movement",
   "STORYFORM.AttributeDefense": "Damage Resistance",
+  "STORYFORM.Attribute.SpeedFromRaceHint": "Set by the character's race. Edit the race item to change it.",
+  "STORYFORM.Attribute.DrFromArmorHint": "From the one equipped armor. Edit or equip armor to change it.",
 
   "STORYFORM.DetailsRace": "Race",
   "STORYFORM.DetailsClass": "Class",
