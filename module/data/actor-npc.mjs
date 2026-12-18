@@ -36,6 +36,20 @@ export default class NpcData extends foundry.abstract.TypeDataModel {
       })
     };
   }
-  //TODO:fill out for this actor
-  prepareDerivedData() { }
+  /**
+   * Derive the check totals that rolls read.
+   *
+   * `rollSkill` and `rollAbilityCheck` compare against `skill.total` and
+   * `ability.total` (module/rolls/skill-roll.mjs). NPCs never had these, so
+   * every NPC roll compared against NaN and failed (bug B4). NPCs carry no
+   * origin items, so for now the total is simply the stored DC.
+   * TODO(E08): replace with the shared modifier pipeline (status effects,
+   * Active Effects) used by characters.
+   * @override
+   */
+  prepareDerivedData() {
+    super.prepareDerivedData();
+    for (const ability of Object.values(this.abilities)) ability.total = ability.dc;
+    for (const skill of Object.values(this.skills)) skill.total = skill.dc;
+  }
 }
