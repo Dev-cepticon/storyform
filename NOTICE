@@ -1,0 +1,22 @@
+Storyform for Foundry VTT
+Copyright (c) 2026 Dev-cepticon
+
+What the MIT license covers
+---------------------------
+The MIT license in the LICENSE file applies only to the software in this
+repository: the JavaScript, Handlebars templates, LESS/CSS, localization files
+and the system manifest.
+
+What it does not cover
+----------------------
+The Storyform game itself is not licensed under MIT. This includes the rules
+text, the Game Master's Guide, and all game content: races, classes,
+backgrounds, Derps, personality traits, status effects, weapons, armor, gear,
+NPCs, tables and their descriptions, in any form, including compendium
+packs and journal entries.
+
+Storyform rules text and game content (c) 2026 Dev-cepticon.
+All rights reserved.
+
+If you would like to use Storyform rules or content beyond personal play,
+please contact the author through the project's issue tracker.
