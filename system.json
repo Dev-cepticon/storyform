@@ -5,9 +5,10 @@
   "version": "0.2.5",
   "authors": [
     {
-      "name": "Your Name Here"
+      "name": "Dev-cepticon"
     }
   ],
+  "license": "LICENSE",
   "compatibility": {
     "minimum": "13",
     "verified": "13"
