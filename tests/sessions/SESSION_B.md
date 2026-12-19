@@ -37,7 +37,7 @@
 | | Gear tab: the armor shield icon; unequip → DR 0; equip → DR 2 | The icon toggles. DR follows. DR and Speed are **text, not inputs**. Hovering DR shows the "From the one equipped armor…" tooltip. | S0-04 #3, S0-11 #5–6 |
 | | Attack with `SF-QA Weapon` until you hit | The damage card uses the weapon formula | C8 |
 | | Attack with `SF-QA Weapon (Blank Damage)` until you hit | The card uses **1d6**. No error. | S0-12 #2 |
-| ⏭ | Same-actor drop: not reachable in the UI. Run the console check: `TODO(S0-09): Lena supplies the console check` | Elf stays. No prompt. | S0-09 #1 |
+| ⏭ | Same-actor drop: not reachable in the UI. Run the console check: (first run `const sfChar = game.actors.getName("SF-QA Character")`) `const sh = sfChar.sheet, race = sfChar.itemTypes.race[0], sort = sh._onSortItem; sh._onSortItem = async () => []; await sh._onDropItem(new DragEvent("drop"), race); sh._onSortItem = sort; sfChar.itemTypes.race.map(r => r.name)` — expect `["Elf"]`. On 0.2.5 Elf disappears. | Elf stays. No prompt. | S0-09 #1 |
 | | Drag `Dwarf` from the sidebar → Cancel → again, X → again, **Confirm** | The prompt "Replace Elf with Dwarf?". Cancel/X → no change. Confirm → Dwarf; Speed 2; `sfChar.itemTypes.race.length` = 1 | S0-09 #2–4 |
 | | Failed-create check: `globalThis.sfBlock = Hooks.on("preCreateItem", () => false);` → drag Elf → Confirm → `Hooks.off("preCreateItem", sfBlock);` | **Dwarf is still there** | S0-09 #5 |
 | | Drag `SF-QA Armor` from the sidebar | Added, no prompt | S0-09 #7 |
