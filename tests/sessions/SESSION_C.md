@@ -53,12 +53,12 @@ unzip -l storyform-0.2.6.zip
 
 | ✓ | Check | Expected |
 |---|---|---|
-| | The world loads | No red errors. No `Storyform |` log lines (debug off). **QA** |
+| | The world loads | No red errors. No `Storyform \|` log lines (debug off). **QA** |
 | | Create a character | Storyform sheet, Hero Dice **5/5** |
 | | Click a skill → Roll | The chat card shows a DC and an outcome |
 | | Create a weapon and open its sheet; change Tier | Saves, no errors |
 | | Create an NPC; console: `game.storyform.rollSkill(game.actors.contents.find(a => a.type === "npc"), "stealth")` | A real DC (not `NaN`). Hero Dice 0/0 |
-| | `Handlebars.helpers.concat("a","b")` | `"ab"` |
+| | `Handlebars.compile('{{concat "a" "b"}}')({})` | `"ab"` |
 
 5. Stop Foundry and put your dev folder back (or keep the zip install, your choice).
 

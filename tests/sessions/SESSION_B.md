@@ -24,8 +24,8 @@
 ### A. Global (2 min)
 | ✓ | Check | Expected | Ref |
 |---|---|---|---|
-| | `Handlebars.helpers.concat("a","b")` | `"ab"` | S0-04 #1 |
-| | Since loading, the console shows no `Storyform |` lines and no red errors | Clean | S0-04 #2 |
+| | `Handlebars.compile('{{concat "a" "b"}}')({})` | `"ab"` | S0-04 #1 |
+| | Since loading, the console shows no `Storyform \|` lines and no red errors | Clean | S0-04 #2 |
 
 ### B. `SF-QA Character` (15 min)
 | ✓ | Check | Expected | Ref |
@@ -34,16 +34,16 @@
 | | Click the Melee skill → Cancel; again → X; again → Roll with 0; again → spend 2 | Cancel/X do nothing. The card's DC equals the Melee DC shown on the sheet (8 before origin modifiers); success only if the total is greater than that DC (R-01). Spending 2 → Hero Dice −2, "+2d6 Hero". | C6, S0-07 #4 |
 | | Click each ability name | "<Ability> Check" with that ability's DC | C7 |
 | | Change Brawling DC 20 → 15 | The Strength skill-point counter updates | C2 |
-| | Gear tab: the armor shield icon; unequip → DR 0; equip → DR 2 | The icon toggles. DR follows. DR and Speed are **text, not inputs**. | S0-04 #3, S0-11 #5–6 |
+| | Gear tab: the armor shield icon; unequip → DR 0; equip → DR 2 | The icon toggles. DR follows. DR and Speed are **text, not inputs**. Hovering DR shows the "From the one equipped armor…" tooltip. | S0-04 #3, S0-11 #5–6 |
 | | Attack with `SF-QA Weapon` until you hit | The damage card uses the weapon formula | C8 |
 | | Attack with `SF-QA Weapon (Blank Damage)` until you hit | The card uses **1d6**. No error. | S0-12 #2 |
-| | Drag Elf within its own sheet | Elf stays. No prompt. | S0-09 #1 |
+| ⏭ | Same-actor drop: not reachable in the UI. Run the console check: `TODO(S0-09): Lena supplies the console check` | Elf stays. No prompt. | S0-09 #1 |
 | | Drag `Dwarf` from the sidebar → Cancel → again, X → again, **Confirm** | The prompt "Replace Elf with Dwarf?". Cancel/X → no change. Confirm → Dwarf; Speed 2; `sfChar.itemTypes.race.length` = 1 | S0-09 #2–4 |
 | | Failed-create check: `globalThis.sfBlock = Hooks.on("preCreateItem", () => false);` → drag Elf → Confirm → `Hooks.off("preCreateItem", sfBlock);` | **Dwarf is still there** | S0-09 #5 |
 | | Drag `SF-QA Armor` from the sidebar | Added, no prompt | S0-09 #7 |
-| | Biography tab: close and reopen the sheet; click the link; make one word bold, reopen | The text and link show; the link opens; the bold persists | S0-11 #1, #3 |
+| | Biography tab: close and reopen the sheet; click the link; click the editor's **edit (pencil) button**, make one word bold, click the editor's **Save** button, close and reopen the sheet | The text and link show; the link opens; the bold persists | S0-11 #1, #3 |
 | | Click the portrait → choose another image | A file picker opens; the image saves | S0-10 #2 |
-| | Compare with screenshot `A-SF-QA Character` | Same layout | S0-11 #8 |
+| | Compare with screenshots `A-SF-QA Character` and `A-SF-QA Character-bio` | Same layout except Speed/DR are plain numbers | S0-11 #8 |
 
 ### C. `SF-QA NPC` (10 min)
 | ✓ | Check | Expected | Ref |
@@ -56,22 +56,24 @@
 | | The header menu | No custom gear control, no "Race" label | S0-10 #1 |
 | | Portrait → another image | The picker opens; it saves | S0-10 #2 |
 | | Biography: reopen; click the link | Text and link show | S0-11 #2 |
-| | Compare with screenshot `A-SF-QA NPC` | Same layout | S0-11 #8 |
-| | Create a brand-new character from the sidebar | Hero Dice **5/5** | S0-08 #3 |
+| | Compare with screenshot `A-SF-QA NPC` | Same layout (NPC Speed/DR are still input boxes) | S0-11 #8 |
+| | Create a brand-new character from the sidebar; hover Speed and DR | Hero Dice **5/5**; Speed shows "—"; DR 0; tooltips show where each value comes from | S0-08 #3, S0-11 #6b |
 
 ### D. `SF-QA Class` and `SF-QA Background` (12 min)
 | ✓ | Check | Expected | Ref |
 |---|---|---|---|
 | | `game.items.getName("SF-QA Class").system.oncePerturn.length` | `2` | S0-06 #1 |
-| | Open the class: the label reads **"Once per Round"**; both entries show | Yes | S0-06 #2 |
-| | Edit the class name and the description; close; reopen; rerun the length line | Still `2`, unchanged | S0-06 #3 |
+| | Open the class: the label reads **"Once per Round"**; both entries show | Editable boxes (name + description), a trash button each, an **Add action** button; no edit-mode switch | S0-06 #2 |
+| | Edit the class name, then change the **Role** text and click away; close; reopen; rerun the length line | Still `2`, unchanged | S0-06 #3 |
 | | Rename entry 1; reopen | Saved; entry 2 unchanged | S0-06 #4 |
-| | Change a skill modifier value; then `game.items.getName("SF-QA Class").system.skillModifiers` | Saved; each entry still has `type` | S0-05 #5 |
-| | Keyboard: Tab to Add/Delete, press Enter | They work; each has an accessible name | S0-06 #6 |
+| | Cost check: run the S0-06 #4b console line (sets entry 1 cost to 2), change the Role text, click away, then `sfClass.system.oncePerturn.map(e => e.cost)` | Entry 1 cost still **2** | S0-06 #4b |
+| | Change the melee skill modifier value; then `game.items.getName("SF-QA Class").system.skillModifiers.map(m => m.skill + ":" + m.type)` | Saved; `melee:base`, `athletics:related`, `perception:related` (**related stays related**) | S0-05 #5b |
+| | Keyboard: Tab to Add/Delete, press Enter | They work; Add reads "Add action"; trash buttons have the "Delete action" tooltip | S0-06 #6 |
 | | The header menu; the portrait | No custom gear control; the picker opens and saves | S0-10 #1–2 |
-| | Background: add 2 entries, fill them in, delete the first; compare with `game.items.getName("SF-QA Background").system.oncePerturn` | The array matches the screen (2 entries) | S0-06 #5 |
+| | Background: note `game.items.getName("SF-QA Background").system.skillModifiers.map(m => m.type)`, change a skill modifier value, rerun | Value saved; the types are unchanged (Primary/Related as shown) | S0-05 #5 |
+| | Background: change **Roleplay Flavor**, click away; then add 2 entries, fill them in, delete the first; compare with `game.items.getName("SF-QA Background").system.oncePerturn` | The array matches the screen (2 entries) | S0-06 #5 |
 | | Background header menu; portrait | Same as the class | S0-10 #1–2 |
-| | Compare both with the Session A screenshots | Same layout | S0-11 #8 |
+| | Compare both with the Session A screenshots | Same layout except the "Once per Round" section is now a list with Add action | S0-11 #8 |
 
 ### E. Weapon, armor, derp, race (12 min)
 | ✓ | Check | Expected | Ref |
@@ -84,8 +86,8 @@
 | | Clear Damage, set Tier 5 | Placeholder **1d12** | S0-12 #4 |
 | | `SF-QA Gun T5 (Blank Damage)`: the placeholder; then Tier 1; then Tier 4 | **2d8** → **1d8** → **1d12+1d2** | S0-12 #5 |
 | | Tier 5 weapon with Damage `1d4` → attack until a hit | The card uses **1d4** | S0-12 #6 |
-| | `SF-QA Derp`: toggle "has bonus", edit the condition, reopen; header menu; portrait | Saved; no custom gear control; picker | S0-05 #6, S0-10 #1–2 |
-| | `Elf`: edit mode off → click portrait; edit mode on → portrait; use its once-per-turn section | Off: nothing. On: picker. The section works as before. | S0-10 #3, S0-06 #7 |
+| | `SF-QA Derp`: tick **"Grants Situational Bonus"**; the **Bonus Condition** box appears; edit it; reopen; header menu; portrait | Saved; no custom gear control; picker | S0-05 #6, S0-10 #1–2 |
+| | `Elf`: edit mode off → click portrait; edit mode on (wrench switch) → portrait; cog → tick "Once-Per-Turn Action" → Details tab → add an action → edit mode off | Off: nothing. On: picker. Section "Once per Round": editable with edit mode on, read-only cards with it off. (The drawer toggle still says "Once-Per-Turn Action". Not a failure.) | S0-10 #3, S0-06 #7 |
 
 ### F. As `QA Player` (5 min), in a second browser or a private window
 | ✓ | Check | Expected | Ref |
@@ -93,7 +95,7 @@
 | | Open `SF-QA Character`, roll one skill, edit a field | Works | C13 |
 | | Open `SF-QA NPC` and `SF-QA Weapon` (Observer); click their portraits | Read-only. Nothing happens. No error. | S0-10 #4 |
 | | View the NPC biography | The text shows | S0-11 #4 |
-| | Paste the S0-08 macro and run it | Refused (GM only) | S0-08 #9 |
+| | Paste the S0-08 macro into the **console** and run it | Refused (GM only) | S0-08 #9 |
 
 ### G. Persistence and combat smoke (4 min)
 | ✓ | Check | Expected | Ref |
