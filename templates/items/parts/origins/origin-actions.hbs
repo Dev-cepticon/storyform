@@ -18,6 +18,9 @@ Actions used: addAction, deleteAction (data-index). Each sheet registers its own
     {{#each system.oncePerturn as |action i|}}
     <div class="sf-card">
       <div class=" sf-card-header">
+        {{!-- `cost` isn't edited here (nothing uses it yet), but the whole array
+        is submitted, so send it back unchanged instead of resetting it to 0. --}}
+        <input type="hidden" name="system.oncePerturn.{{i}}.cost" value="{{action.cost}}" data-dtype="Number" />
         <input type="text" name="system.oncePerturn.{{i}}.name" value="{{action.name}}"
           placeholder="{{localize "STORYFORM.Origin.ActionNamePlaceholder"}}"
           aria-label="{{localize "STORYFORM.Origin.ActionNamePlaceholder"}}" />
