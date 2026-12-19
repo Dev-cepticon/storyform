@@ -27,12 +27,17 @@
             {{/each}}
           </select>
           <input type="number" name="system.skillModifiers.{{i}}.modifier" value="{{mod.modifier}}" />
-          <select name="system.skillModifiers.{{i}}.type">
-            <option value="primary" {{#if (eq mod.type "primary" )}}selected{{/if}}>
-              Primary
+          {{!-- "base" is the schema default (class and race entries use it). Without
+          this option a "base" entry showed as Primary and was saved as "primary". --}}
+          <select name="system.skillModifiers.{{i}}.type" aria-label="{{localize "STORYFORM.Origin.ModifierType"}}">
+            <option value="base" {{#if (eq mod.type "base")}}selected{{/if}}>
+              {{localize "STORYFORM.Origin.ModifierTypeBase"}}
             </option>
-            <option value="related" {{#if (eq mod.type "related" )}}selected{{/if}}>
-              Related
+            <option value="primary" {{#if (eq mod.type "primary")}}selected{{/if}}>
+              {{localize "STORYFORM.Origin.ModifierTypePrimary"}}
+            </option>
+            <option value="related" {{#if (eq mod.type "related")}}selected{{/if}}>
+              {{localize "STORYFORM.Origin.ModifierTypeRelated"}}
             </option>
           </select>
           <a class="array-delete skill-bonus-delete"
@@ -49,18 +54,9 @@
       </div>
     </div>
 
-    {{!-- Optional once-per-turn ability --}}
-    <div class="form-group">
-      <label>Once Per Turn
-        <span class="form-hint">(optional)</span>
-      </label>
-      <div class="named-block">
-        <input type="text" name="system.oncePerturn.name" value="{{system.oncePerturn.name}}"
-          placeholder="Ability name..." />
-        <textarea name="system.oncePerturn.description"
-          placeholder="Leave blank if not applicable...">{{system.oncePerturn.description}}</textarea>
-      </div>
-    </div>
+    {{!-- Once per Round actions: an ArrayField, edited one indexed entry at a
+    time (writing `.name` on the array itself wiped the list, S0-06). --}}
+    {{> "systems/storyform/templates/items/parts/origins/origin-actions.hbs" alwaysEdit=true}}
 
     {{!-- Optional Hero Dice abilities --}}
     <div class="form-group">
@@ -103,14 +99,15 @@
       <div class="prosemirror-wrapper">
         {{#if @root.editable}}
         {{!-- Remove the inner div; let prose-mirror use the value attribute --}}
-        <prose-mirror name="system.description" value="{{system.description}}" toggled="true" collaborative="false"">
+        <prose-mirror name="system.description" value="{{system.description}}" toggled="true" collaborative="false">
           {{{enrichedDescription}}}
         </prose-mirror>
         {{else}}
-        <div class=" enriched-content editor-content">
+        <div class="enriched-content editor-content">
           {{{enrichedDescription}}}
+        </div>
+        {{/if}}
       </div>
-      {{/if}}
     </div>
 
 

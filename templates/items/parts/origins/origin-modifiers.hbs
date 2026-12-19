@@ -25,6 +25,11 @@ Params:
       </select>
 
       <input type="number" name="{{../path}}.{{i}}.modifier" value="{{mod.modifier}}" step="1" />
+      {{!-- Skill modifiers carry a `type` this partial doesn't edit. Submit it
+      unchanged so saving doesn't reset it to "base" (ability modifiers have no type). --}}
+      {{#if (eq ../typeKey "skill")}}
+      <input type="hidden" name="{{../path}}.{{i}}.type" value="{{mod.type}}" />
+      {{/if}}
 
       <a class="array-delete" data-action="deleteModifier" data-path="{{../path}}" data-index="{{i}}">
         <i class="fas fa-trash"></i>

@@ -1,5 +1,8 @@
 import { log } from "../utility/utility.mjs";
 
+/** Damage formula used when a weapon has neither its own nor a tier default. */
+const FALLBACK_DAMAGE_FORMULA = "1d4";
+
 /**
  * Present the roll dialog and return the player's choices.
  * Returns null if they cancelled.
@@ -256,9 +259,21 @@ export async function rollAttack(actor, weapon, options = {}) {
 
     if (attackResult.isSuccess || attackResult.isCritical) {
 
-        const damageFormula = weapon.system.damage
-            ?? weapon.system.defaultDamage
-            ?? "1d4";
+        // A blank Damage field falls back to the tier default. Before 0.2.6
+        // `??` let an empty string through and `new Roll("")` threw (B6).
+        const damageFormula = weapon.system.damage?.trim()
+            || weapon.system.defaultDamage
+            || FALLBACK_DAMAGE_FORMULA;
+
+        // An invalid formula (e.g. "2d") warns and skips the damage roll
+        // instead of throwing; the attack card has already been posted.
+        if (!Roll.validate(damageFormula)) {
+            ui.notifications.warn(game.i18n.format("STORYFORM.Roll.InvalidDamageFormula", {
+                formula: damageFormula,
+                weapon: weapon.name
+            }));
+            return { attackResult, damageRoll: null, finalDamage: 0 };
+        }
 
         // Critical hit doubles the damage dice
         const finalFormula = attackResult.isCritical

@@ -69,19 +69,21 @@
       </div>
     </div>
 
+    {{!-- Speed and DR are derived (race and equipped armor), so they are shown
+    read-only with no `name`: an input here was overwritten on every prepare. --}}
     <div class="stat-block">
-      <label>{{localize "STORYFORM.AttributeMovement"}}</label>
+      <label for="{{sheetId}}-speed">{{localize "STORYFORM.AttributeMovement"}}</label>
       <div class="stat-value">
-        <input type="number" 
-               value="{{system.attributes.movement}}" min="0" />
+        <output id="{{sheetId}}-speed" class="stat-readonly"
+                data-tooltip="{{localize "STORYFORM.Attribute.SpeedFromRaceHint"}}">{{ifThen system.attributes.movement system.attributes.movement "—"}}</output>
       </div>
     </div>
 
     <div class="stat-block">
-      <label>{{localize "STORYFORM.AttributeDefense"}}</label>
+      <label for="{{sheetId}}-dr">{{localize "STORYFORM.AttributeDefense"}}</label>
       <div class="stat-value">
-        <input type="number" name="system.attributes.dr"
-               value="{{system.attributes.dr}}" min="0" />
+        <output id="{{sheetId}}-dr" class="stat-readonly"
+                data-tooltip="{{localize "STORYFORM.Attribute.DrFromArmorHint"}}">{{system.attributes.dr}}</output>
       </div>
     </div>
 

@@ -48,7 +48,6 @@ export default class StoryformRaceSheet extends StoryformItemBaseSheet {
     context.optional = {
       abilities: false, // Mandatory for Races
       skills: true,
-      skills: true,
       oncePerTurn: true,
       heroDiceAbilities: true
     }

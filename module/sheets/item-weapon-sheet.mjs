@@ -57,16 +57,4 @@ export default class StoryformWeaponSheet
     props.splice(index, 1);
     await this.item.update({ "system.properties": props });
   }
-  
-  async _processFormData(config, event, formData) {
-
-  const data = foundry.utils.expandObject(formData.object);
-
-  if(data.system?.properties){
-    data.system.properties = Object.values(data.system.properties);
-  }
-  
-  await this.item.update(data);
-}
-
 }

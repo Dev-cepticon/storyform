@@ -28,7 +28,9 @@ export default class StoryformClassSheet
       addSkillMod: StoryformClassSheet._onAddSkillMod,       
       deleteSkillMod: StoryformClassSheet._onDeleteSkillMod, 
       addHDA: StoryformClassSheet._onAddHDA,
-      deleteHDA: StoryformClassSheet._onDeleteHDA
+      deleteHDA: StoryformClassSheet._onDeleteHDA,
+      addAction: StoryformClassSheet._onAddAction,
+      deleteAction: StoryformClassSheet._onDeleteAction
     }
   };
 
@@ -67,27 +69,36 @@ export default class StoryformClassSheet
 
 
 
-  // ── Form Handling ───────────────────────────────────────────────
-  /** @override */
-  static async _processFormData(config, event, formData) {
+  // ── Actions ───────────────────────────────────────────────
 
-    log("Processing form data for persistence check...");
-
-    //Expand the flat dot-notation keys into a nested object
-    const data = foundry.utils.expandObject(formData.object);
-
-    log("Expanded Data Payload:", data);
-
-    if (data.system?.skillModifiers) {
-      data.system.skillModifiers = Object.values(data.system.skillModifiers);
-    }
-    console.log("Saving")
-    foundry.utils.mergeObject(formData.object, foundry.utils.flattenObject(data));
-    return super._processFormData(config, event, formData);
+  /**
+   * Add an empty Once per Round action to `system.oncePerturn`.
+   * The field is an ArrayField, so the whole array is cloned and written back.
+   * TODO(E40): move to the shared item base sheet with a generic array action.
+   * @this {StoryformClassSheet}
+   * @param {PointerEvent} event   The originating click event.
+   * @param {HTMLElement} target   The clicked [data-action] element.
+   */
+  static async _onAddAction(event, target) {
+    const actions = foundry.utils.deepClone(this.item.system.oncePerturn);
+    actions.push({ name: "", cost: 0, description: "" });
+    await this.item.update({ "system.oncePerturn": actions });
   }
 
-
-  // ── Actions ───────────────────────────────────────────────
+  /**
+   * Remove the Once per Round action at `data-index` from `system.oncePerturn`.
+   * @this {StoryformClassSheet}
+   * @param {PointerEvent} event   The originating click event.
+   * @param {HTMLElement} target   The clicked [data-action] element (carries data-index).
+   */
+  static async _onDeleteAction(event, target) {
+    const index = Number(target.dataset.index);
+    // splice(NaN, 1) would delete entry 0, so ignore a missing index.
+    if (!Number.isInteger(index)) return;
+    const actions = foundry.utils.deepClone(this.item.system.oncePerturn);
+    actions.splice(index, 1);
+    await this.item.update({ "system.oncePerturn": actions });
+  }
 
   static async _onAddSkillMod(event, target) {
 
