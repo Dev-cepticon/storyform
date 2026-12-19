@@ -23,6 +23,9 @@ How to add an entry:
   text and game content are not covered by it and remain all rights reserved.
   (S0-15)
 - Contributor best-practices guide in `docs/BEST_PRACTICES.md`.
+- Upgrade macro `tools/macros/fix-npc-herodice-0.2.6.js`. If you are
+  upgrading a world, run it once as GM to give existing NPCs 0 Hero Dice. It is
+  safe to run again. NPCs whose maximum you raised keep their pool. (S0-08)
 - <!-- S0-xx: one line per new feature -->
 
 ### Changed
@@ -31,10 +34,31 @@ How to add an entry:
   license. (S0-15)
 - Repository hygiene: private and build files are ignored, and text files are
   stored with LF line endings on every platform. (S0-01)
+- New NPCs start with 0 Hero Dice. Characters still start with 5. (S0-08)
+- A weapon with no damage set now uses a corrected default for its tier:
+  melee and missile weapons 1d4 to 1d12, guns 1d8 to 2d8. The "Default for
+  Tier N" hint on the weapon sheet shows the new values. (S0-12)
+- A character's Speed and Damage Resistance are now calculated and shown
+  read-only. Speed comes from the race, and Damage Resistance currently counts
+  equipped armor only. Innate race Damage Resistance arrives in a later
+  release. If you typed DR by hand, it will be recalculated. (S0-11)
+- Once-per-round actions on Class and Background items are now edited as a
+  list, with Add and Delete buttons. (S0-06)
+- Debug messages are no longer written to the browser console. (S0-04)
 - <!-- S0-xx: one line per change in behavior or default value -->
 
 ### Fixed
 
+- Storyform no longer replaces Foundry's built-in template helpers, such as
+  `concat`. Replacing them broke text in other modules. (S0-04)
+- NPC skill and ability rolls showed "DC NaN" and always failed. (S0-07)
+- Once-per-round actions on Class and Background items were erased whenever
+  the item was saved. Entries that were already lost cannot be recovered;
+  re-enter them. (S0-06)
+- Attacks with an empty or invalid weapon damage formula no longer fail. An
+  invalid formula now shows a warning. (S0-12)
+- Biographies now display on character and NPC sheets after saving. (S0-11)
+- Broken markup in four sheet templates is repaired. (S0-11)
 - <!-- S0-xx: one line per bug fix -->
 
 ### Removed
