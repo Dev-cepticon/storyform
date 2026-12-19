@@ -80,6 +80,9 @@ export default class StoryformCharacterSheet
     context.system = this.actor.system;
     context.flags = this.actor.flags;
     context.navTabs = this._getTabs();
+    // Unique per open window (an actor and its unlinked token can share an
+    // actor id), so element ids built from it never collide.
+    context.sheetId = this.id;
     context.abilityGroups = this._getAbilityGroups();
     context.CONFIG = CONFIG.STORYFORM;
 
