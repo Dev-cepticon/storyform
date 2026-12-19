@@ -11,14 +11,7 @@ export default class StoryformNpcSheet
         classes: ["storyform", "sheet", "actor"],
         template: "systems/storyform/templates/actors/actor-npc.hbs",
         window: {
-            resizable: true,
-            controls: [
-                {
-                    icon: "fa-solid fa-gear",
-                    label: "STORYFORM.ItemRace",
-                    action: "showConfig"
-                }
-            ]
+            resizable: true
         },
         position: { width: 600, height: 700 },
         tabGroups: {
