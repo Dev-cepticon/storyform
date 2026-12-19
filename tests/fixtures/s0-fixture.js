@@ -25,15 +25,18 @@
  * USAGE (GM only, Foundry v13, Storyform system)
  *   1. Paste the whole file into the browser console (F12), or into a new
  *      Script macro and run it.
- *   2. MODE "reset" (default): deletes every document currently inside the two
- *      "SF-QA Fixtures" folders, then recreates the set above. Running it again
- *      always gives the same clean starting state.
- *   3. MODE "cleanup": deletes every document inside the two folders and the
- *      folders themselves. Set MODE below before running.
+ *   2. MODE "reset" (default): deletes every fixture document this script made
+ *      earlier, then recreates the set above. Running it again always gives
+ *      the same clean starting state.
+ *   3. MODE "cleanup": deletes every fixture document and fixture folder.
+ *      Set MODE below before running.
  *
  * SAFETY
- *   Only documents inside the "SF-QA Fixtures" folders are deleted. Do not put
- *   your own documents in those folders. Nothing outside them is touched.
+ *   Every document and folder this script creates carries the flag
+ *   `flags.storyform.qaFixture = true`. Reset and cleanup delete ONLY flagged
+ *   documents and folders. Anything you created yourself is never deleted, even
+ *   if it sits in an "SF-QA Fixtures" folder, and an unflagged folder with that
+ *   name is left alone (a flagged one is created beside it, with a warning).
  *
  * CONTENT RULE (D-22)
  *   Names, numbers and one-line placeholder text only. No rules text. This file
@@ -61,42 +64,64 @@
   }
 
   /**
-   * Finds the fixture folder for a document type, optionally creating it.
+   * True when a document or folder was created by this script.
+   * @param {ClientDocument} document
+   * @returns {boolean}
+   */
+  function isFixture(document) {
+    return document.getFlag(FLAG_SCOPE, "qaFixture") === true;
+  }
+
+  /**
+   * Finds the flagged fixture folder for a document type, optionally creating it.
+   * A same-named folder WITHOUT the flag is never used or touched: a flagged
+   * folder is created beside it and the GM is warned.
    * @param {"Item" | "Actor"} documentType
    * @param {boolean} createIfMissing
    * @returns {Promise<Folder | undefined>}
    */
   async function getFixtureFolder(documentType, createIfMissing) {
-    const existingFolder = game.folders.find(
-      (folder) => folder.type === documentType && folder.name === FOLDER_NAME
+    const fixtureFolder = game.folders.find(
+      (folder) => folder.type === documentType && folder.name === FOLDER_NAME && isFixture(folder)
     );
-    if (existingFolder || !createIfMissing) return existingFolder;
+    if (fixtureFolder || !createIfMissing) return fixtureFolder;
+    const unflaggedNamesake = game.folders.find(
+      (folder) => folder.type === documentType && folder.name === FOLDER_NAME && !isFixture(folder)
+    );
+    if (unflaggedNamesake) {
+      ui.notifications.warn(
+        `SF-QA fixtures: an existing ${documentType} folder "${FOLDER_NAME}" was not created by this script. ` +
+        "It is left untouched; fixtures go into a new flagged folder with the same name."
+      );
+    }
     return Folder.create({ name: FOLDER_NAME, type: documentType, sorting: "a", flags: FIXTURE_FLAG });
   }
 
   /**
-   * Deletes every document directly inside a fixture folder.
-   * @param {Folder | undefined} folder
+   * Deletes every flagged fixture document of one type, wherever it is.
+   * Unflagged documents are never deleted, even inside a fixture folder.
+   * @param {typeof Item | typeof Actor} documentClass
    * @returns {Promise<number>} How many documents were deleted.
    */
-  async function deleteFolderContents(folder) {
-    if (!folder) return 0;
-    const documentIds = folder.contents.map((document) => document.id);
+  async function deleteFixtureDocuments(documentClass) {
+    const documentIds = documentClass.collection.filter(isFixture).map((document) => document.id);
     if (documentIds.length === 0) return 0;
-    await folder.documentClass.deleteDocuments(documentIds);
+    await documentClass.deleteDocuments(documentIds);
     return documentIds.length;
   }
 
-  const existingItemFolder = await getFixtureFolder("Item", false);
-  const existingActorFolder = await getFixtureFolder("Actor", false);
-  const deletedCount =
-    (await deleteFolderContents(existingActorFolder)) + (await deleteFolderContents(existingItemFolder));
+  const deletedCount = (await deleteFixtureDocuments(Actor)) + (await deleteFixtureDocuments(Item));
 
   if (MODE === "cleanup") {
-    for (const folder of [existingActorFolder, existingItemFolder]) {
-      if (folder) await folder.delete();
-    }
-    ui.notifications.info(`SF-QA fixtures: removed ${deletedCount} documents and the fixture folders.`);
+    // Only flagged folders are deleted. Foundry moves any unflagged documents
+    // a user put inside them up to the parent level instead of deleting them.
+    const fixtureFolders = game.folders.filter(
+      (folder) => ["Item", "Actor"].includes(folder.type) && isFixture(folder)
+    );
+    for (const folder of fixtureFolders) await folder.delete();
+    ui.notifications.info(
+      `SF-QA fixtures: removed ${deletedCount} documents and ${fixtureFolders.length} fixture folders.`
+    );
     return;
   }
 
