@@ -31,6 +31,9 @@
 
           <input type="number" name="system.skillModifiers.{{i}}.modifier" value="{{mod.modifier}}" step="1"
             data-dtype="Number" />
+          {{!-- The class sheet has no type picker, but every submit sends the
+          whole array: without this the stored `type` reset to "base". --}}
+          <input type="hidden" name="system.skillModifiers.{{i}}.type" value="{{mod.type}}" />
 
           {{!-- Action changed to deleteSkillMod --}}
           <a class="array-delete" data-action="deleteSkillMod" data-index="{{i}}" title="Remove">
