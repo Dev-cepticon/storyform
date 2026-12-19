@@ -77,17 +77,4 @@ export default class StoryformArmorSheet
 
     await this.item.update({ "system.properties": props });
   }
-
-  async _processFormData(config, event, formData) {
-
-    const data = foundry.utils.expandObject(formData.object);
-
-    if (data.system?.properties) {
-      data.system.properties = Object.values(data.system.properties);
-    }
-
-    log(`Processing form data for ${this.item.name}. Saving updates...`);
-
-    await this.item.update(data);
-  }
 }
