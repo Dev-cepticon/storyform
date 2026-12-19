@@ -10,14 +10,7 @@ export default class StoryformDerpSheet
     classes: ["storyform", "sheet", "item", "derp"],
     position: { width: 460, height: 420 },
     window: {
-      resizable: true,
-      controls: [
-        {
-          icon: "fa-solid fa-gear",
-          label: "STORYFORM.ItemRace",
-          action: "showConfig"
-        }
-      ]
+      resizable: true
     },
     form: {
       submitOnChange: true,

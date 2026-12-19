@@ -21,7 +21,8 @@ export default class StoryformItemBaseSheet extends HandlebarsApplicationMixin(I
             toggleSidebar: this._onToggleSidebar,
             config: this._onToggleSidebar,
 
-            editImage: this._onEditImage,
+            // Portrait editing uses core DocumentSheetV2's `editImage` action
+            // (inherited; confirmed on 13.351 by the S0-03 probe).
 
             // Generic Array Management
             addModifier: this._onAddModifier,
@@ -62,30 +63,6 @@ export default class StoryformItemBaseSheet extends HandlebarsApplicationMixin(I
             return;
         }
         return this.document.update({ "system.config.showSidebar": !isSidebarOpen });
-    }
-
-    /**
-     * Handle clicking the document image to swap the file.
-     * @param {PointerEvent} event      The initiating click event
-     * @param {HTMLElement} target      The element that matched the [data-action]
-     */
-    static async _onEditImage(event, target) {
-        // 'this' refers to the Sheet instance in these handlers
-        const attr = target.dataset.edit || "img";
-        const current = foundry.utils.getProperty(this.document, attr);
-
-        // Create and open the FilePicker
-        const fp = new FilePicker({
-            type: "image",
-            current: current,
-            callback: path => {
-                // Update the document with the new path
-                return this.document.update({ [attr]: path });
-            },
-            top: this.position.top + 40,
-            left: this.position.left + 10
-        });
-        return fp.browse();
     }
 
     // ── Array Manipulation Helpers ─────────────────────────────────

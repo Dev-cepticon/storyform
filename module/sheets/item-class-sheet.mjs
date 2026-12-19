@@ -10,14 +10,7 @@ export default class StoryformClassSheet
   static DEFAULT_OPTIONS = {
     classes: ["storyform", "sheet", "item", "class"],
     window: {
-      resizable: true,
-      controls: [
-        {
-          icon: "fa-solid fa-gear",
-          label: "STORYFORM.ItemClass",
-          action: "showConfig"
-        }
-      ]
+      resizable: true
     },
     position: { width: 520, height: 600 },
     form: {

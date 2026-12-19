@@ -9,14 +9,7 @@ export default class StoryformBackgroundSheet
   static DEFAULT_OPTIONS = {
     classes: ["storyform", "sheet", "item", "background"],
     window: {
-      resizable: true,
-      controls: [
-        {
-          icon: "fa-solid fa-gear",
-          label: "STORYFORM.ItemBackground",
-          action: "showConfig"
-        }
-      ]
+      resizable: true
     },
     position: { width: 480, height: 540 },
     form: {

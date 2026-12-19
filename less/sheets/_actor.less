@@ -21,4 +21,27 @@
         justify-content: space-around;
         margin-bottom: @space-unit;
     }
+
+    // Character header portrait (moved from an inline style, S0-10/S0-19)
+    .actor-portrait {
+        width: @size-actor-portrait;
+        height: @size-actor-portrait;
+        object-fit: contain;
+    }
+
+    // Gear tab rows: the item image had no size rule and rendered full-size (S0-19)
+    .item-list .item {
+        display: flex;
+        align-items: center;
+        gap: @space-unit;
+
+        .item-img {
+            flex: 0 0 @size-list-img;
+            width: @size-list-img;
+            height: @size-list-img;
+            object-fit: contain;
+        }
+
+        .item-name { flex: 1; }
+    }
 }
