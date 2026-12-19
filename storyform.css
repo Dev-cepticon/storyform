@@ -68,7 +68,8 @@
 }
 .storyform.sheet .window-content {
   padding: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
 }
@@ -302,12 +303,12 @@
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
-.storyform.sheet:not(.is-editable) .edit-only {
+.storyform.sheet.sf-view-mode .edit-only {
   display: none !important;
 }
-.storyform.sheet:not(.is-editable) input,
-.storyform.sheet:not(.is-editable) textarea,
-.storyform.sheet:not(.is-editable) select {
+.storyform.sheet.sf-view-mode input,
+.storyform.sheet.sf-view-mode textarea,
+.storyform.sheet.sf-view-mode select {
   border-color: transparent !important;
   background: transparent !important;
   pointer-events: none;
@@ -360,6 +361,39 @@
   display: flex;
   justify-content: space-around;
   margin-bottom: 8px;
+}
+.storyform.sheet.actor .actor-portrait {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.storyform.sheet.actor .item-list .item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.storyform.sheet.actor .item-list .item .item-img {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.storyform.sheet.actor .item-list .item .item-name {
+  flex: 1;
+}
+.storyform.sheet.item .item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.storyform.sheet.item .item-header .item-img {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.storyform.sheet.item .item-header .item-header-fields {
+  flex: 1;
 }
 .storyform.sheet.item .item-body-layout {
   display: flex;

@@ -1,6 +1,24 @@
 // main: ../storyform.less
 
 .storyform.sheet.item {
+    // Legacy item-sheet header (weapon, armor, class, background, derp):
+    // the image had no size rule, rendered full-size and pushed every field
+    // out of the window (S0-19).
+    .item-header {
+        display: flex;
+        align-items: center;
+        gap: @space-unit;
+
+        .item-img {
+            flex: 0 0 @size-item-img;
+            width: @size-item-img;
+            height: @size-item-img;
+            object-fit: contain;
+        }
+
+        .item-header-fields { flex: 1; }
+    }
+
     // Unique Item Layout: Sidebar + Content
     .item-body-layout {
         display: flex;
