@@ -104,7 +104,10 @@
    * @returns {Promise<number>} How many documents were deleted.
    */
   async function deleteFixtureDocuments(documentClass) {
-    const documentIds = documentClass.collection.filter(isFixture).map((document) => document.id);
+    // v13: look up the world collection by document name; the static
+    // `Document.collection` accessor is not available on these classes.
+    const worldCollection = game.collections.get(documentClass.documentName);
+    const documentIds = worldCollection.filter(isFixture).map((document) => document.id);
     if (documentIds.length === 0) return 0;
     await documentClass.deleteDocuments(documentIds);
     return documentIds.length;
