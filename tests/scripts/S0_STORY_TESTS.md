@@ -94,7 +94,7 @@ console.info("SF-QA expected fixes", { worldCount, tokenCount, total: worldCount
 
 | # | Step | Expected | AC |
 |---|---|---|---|
-| 1 | **⏭ via UI.** Origins show only as read-only names in the header, so a same-actor drop can't be made by dragging. Console check: `TODO(S0-09): Lena supplies the console check` | Elf is still there. No prompt. | same actor → no deletion |
+| 1 | **⏭ via UI.** Origins show only as read-only names in the header, so a same-actor drop can't be made by dragging. Console check: (first run `const sfChar = game.actors.getName("SF-QA Character")`) `const sh = sfChar.sheet, race = sfChar.itemTypes.race[0], sort = sh._onSortItem; sh._onSortItem = async () => []; await sh._onDropItem(new DragEvent("drop"), race); sh._onSortItem = sort; sfChar.itemTypes.race.map(r => r.name)` — expect `["Elf"]`. On 0.2.5 Elf disappears. | Elf is still there. No prompt. | same actor → no deletion |
 | 2 | Drag **Dwarf** from the Items sidebar onto the sheet | A prompt reads "Replace Elf with Dwarf?" | confirm prompt |
 | 3 | Press **Cancel**. Do it once more and close the prompt with the window X. | Nothing changes. Elf remains. | cancel |
 | 4 | Drag Dwarf again and **Confirm** | Dwarf is in the header. Speed shows 2. `sfChar.itemTypes.race.length === 1` | create, then delete |
