@@ -2,7 +2,7 @@
 
 **Goal:** publish `v0.2.6` as a GitHub **prerelease** and prove the zip installs cleanly. This is story S0-14. It follows the release checkpoint in the sprint plan (§7). **Kwame (Release) owns the exact git commands.** Use his S0-14 command sheet if its wording differs from the short form below. The checks marked **QA** are the ones Jordan signs off.
 
-**Before you start (the team will have done this on `dev` the night before):** the version bump to 0.2.6 in `system.json`, the `CHANGELOG.md` `[0.2.6]` section with *Known issues* from Session B, the release notes text, and the LICENSE. Session B exit: 0 S1 / 0 S2 open.
+**Before you start (already on `dev`, commit `chore(release): prepare 0.2.6`):** the version bump to 0.2.6 in `system.json` (verified `13.351`), the dated `CHANGELOG.md` `[0.2.6]` section with *Upgrade notes* and *Known issues*, an empty `[Unreleased]` section above it, and `docs/RELEASING.md` with the zip allow-list. LICENSE and NOTICE are already in. Session B exit: 0 S1 / 0 S2 open. **If you run this session on a day other than 28 Dec**, ask the team to change the date in the `[0.2.6]` heading first (before the tag).
 
 ---
 
@@ -11,9 +11,9 @@
 | ✓ | Check | Expected |
 |---|---|---|
 | | The S0-13 issue / Session B results | 0 S1 and 0 S2 open. Every retest done. **QA** |
-| | `git switch dev && git pull` then `git log --oneline -5` | The top commits are the version bump and the CHANGELOG |
+| | `git switch dev` then `git log --oneline -5` | The top commits include `chore(release): prepare 0.2.6` |
 | | `git diff v0.2.5 -- module/data` (or ask the team for the output) | Only `initial` values and derived data changed. No renamed or removed fields. **QA** |
-| | `system.json`: `"version": "0.2.6"`, real `authors` and `license`, no `manifest` / `download` URLs | Yes |
+| | `system.json`: `"version": "0.2.6"`, `"verified": "13.351"`, author `Dev-cepticon`, `"license": "LICENSE"`, no `manifest` / `download` URLs | Yes |
 
 ## 2 · Merge and tag (5 min)
 
@@ -23,8 +23,9 @@ Run Kwame's commands. They come down to:
 git switch main
 git merge --no-ff dev -m "Release 0.2.6"
 git tag -a v0.2.6 -m "0.2.6"
-git push origin main v0.2.6
 ```
+
+Nothing is pushed yet. Push only after the smoke test passes (end of step 4).
 
 | ✓ | Check | Expected |
 |---|---|---|
@@ -33,8 +34,8 @@ git push origin main v0.2.6
 ## 3 · Build and inspect the zip (5 min)
 
 ```bash
-git archive --format=zip -o storyform-0.2.6.zip v0.2.6 system.json storyform.mjs storyform.css module templates lang LICENSE CHANGELOG.md
-unzip -l storyform-0.2.6.zip
+git archive --format=zip -o storyform-0.2.6.zip v0.2.6 system.json storyform.mjs storyform.css module templates lang LICENSE NOTICE CHANGELOG.md
+tar -tf storyform-0.2.6.zip
 ```
 
 | ✓ | Check (in the listing) | Expected |
@@ -42,7 +43,7 @@ unzip -l storyform-0.2.6.zip
 | | `system.json` is at the root (not inside a folder) | Yes. **QA** |
 | | No `rules/`, `planning/`, `tests/`, `tools/`, `docs/`, `less/` or `assets/` | None present. **QA** |
 | | No font files (`.ttf`, `.otf`, `.woff`, `.woff2`) and nothing private | None. **QA** |
-| | `LICENSE` and `CHANGELOG.md` are present | Yes |
+| | `LICENSE`, `NOTICE` and `CHANGELOG.md` are present | Yes |
 
 ## 4 · Install smoke test from the zip (12 min)
 
@@ -61,6 +62,7 @@ unzip -l storyform-0.2.6.zip
 | | `Handlebars.compile('{{concat "a" "b"}}')({})` | `"ab"` |
 
 5. Stop Foundry and put your dev folder back (or keep the zip install, your choice).
+6. **Smoke test passed → push:** `git push origin main v0.2.6`.
 
 ## 5 · Publish the prerelease (7 min)
 
@@ -82,10 +84,10 @@ git merge main
 git push origin dev
 ```
 
-The team then adds an empty `## [Unreleased]` section to `CHANGELOG.md` on `dev` in its next commit.
+The empty `## [Unreleased]` section is already in the CHANGELOG, so nothing else is needed.
 
 ---
 
 **Results:** Foundry build ______ · Date ______ · Tag commit ______ · Zip size ______ · Release URL ______
 
-If anything in steps 3–5 fails, **don't publish**. Keep the release as a draft, don't move or delete the pushed tag, tell the team, and use the fallback slot on Wed 30 Dec.
+If step 3 or 4 fails, **don't push**: nothing is public yet. Delete the local tag (`git tag -d v0.2.6`), tell the team, and use the fallback slot on Wed 30 Dec. If step 5 fails after the push, keep the release as a draft, don't move or delete the pushed tag, and tell the team.
