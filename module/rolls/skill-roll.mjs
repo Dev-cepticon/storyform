@@ -23,7 +23,7 @@ async function getRollOptions({ label, dc, heroDice, attackIndex = 0 }) {
 
     log(`Opening Roll Dialog for ${label} (Base DC: ${dc}, Penalty: ${attackPenalty})`);
 
-    return await DialogV2.wait({
+    const choice = await DialogV2.wait({
         window: {
             title: "Roll Options",
             classes: ["storyform", "roll-dialog-window"]
@@ -81,11 +81,16 @@ async function getRollOptions({ label, dc, heroDice, attackIndex = 0 }) {
             },
             {
                 action: "cancel",
-                label: "Cancel",
-                callback: () => null
+                label: "Cancel"
             }
         ]
     }).catch(() => null); // X button dismissal returns null same as cancel
+
+    // v13 DialogV2.wait resolves a button whose callback returns nothing with
+    // the button's action string, so Cancel came back as "cancel" and the roll
+    // went ahead (S0-20). Only the Roll button returns an options object;
+    // treat anything else (Cancel, X, Escape) as a cancel.
+    return (choice !== null && typeof choice === "object") ? choice : null;
 }
 
 /**
@@ -133,7 +138,7 @@ export async function rollSkill(actor, skillKey, options = {}) {
         });
 
         // Player cancelled
-        if (result === null) {
+        if (!result) {
             log("Roll cancelled by user.");
             return;
         }

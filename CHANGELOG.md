@@ -59,6 +59,8 @@ How to add an entry:
   invalid formula now shows a warning. (S0-12)
 - Biographies now display on character and NPC sheets after saving. (S0-11)
 - Broken markup in four sheet templates is repaired. (S0-11)
+- Pressing Cancel in the roll dialog no longer makes the roll anyway. This
+  applies to skill, ability and attack rolls. (S0-20)
 - <!-- S0-xx: one line per bug fix -->
 
 ### Removed
