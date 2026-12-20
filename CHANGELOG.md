@@ -17,7 +17,7 @@ How to add an entry:
 
 ## [Unreleased]
 
-## [0.2.6] - 2026-12-28
+## [0.2.6] - 2026-12-21
 
 Bug-fix release for Foundry VTT v13 (tested on build 351). No data fields were
 renamed or removed, so existing worlds keep their data.
