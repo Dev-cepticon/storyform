@@ -23,8 +23,9 @@ Run Kwame's commands. They come down to:
 git switch main
 git merge --no-ff dev -m "Release 0.2.6"
 git tag -a v0.2.6 -m "0.2.6"
-git push origin main v0.2.6
 ```
+
+Nothing is pushed yet. Push only after the smoke test passes (end of step 4).
 
 | ✓ | Check | Expected |
 |---|---|---|
@@ -61,6 +62,7 @@ tar -tf storyform-0.2.6.zip
 | | `Handlebars.compile('{{concat "a" "b"}}')({})` | `"ab"` |
 
 5. Stop Foundry and put your dev folder back (or keep the zip install, your choice).
+6. **Smoke test passed → push:** `git push origin main v0.2.6`.
 
 ## 5 · Publish the prerelease (7 min)
 
@@ -88,4 +90,4 @@ The empty `## [Unreleased]` section is already in the CHANGELOG, so nothing else
 
 **Results:** Foundry build ______ · Date ______ · Tag commit ______ · Zip size ______ · Release URL ______
 
-If anything in steps 3–5 fails, **don't publish**. Keep the release as a draft, don't move or delete the pushed tag, tell the team, and use the fallback slot on Wed 30 Dec.
+If step 3 or 4 fails, **don't push**: nothing is public yet. Delete the local tag (`git tag -d v0.2.6`), tell the team, and use the fallback slot on Wed 30 Dec. If step 5 fails after the push, keep the release as a draft, don't move or delete the pushed tag, and tell the team.
