@@ -17,6 +17,22 @@ How to add an entry:
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-28
+
+Bug-fix release for Foundry VTT v13 (tested on build 351). No data fields were
+renamed or removed, so existing worlds keep their data.
+
+### Upgrade notes
+
+- **Back up your world first.**
+- If you are upgrading a world that already has NPCs, run the upgrade macro
+  once as GM: copy
+  [`tools/macros/fix-npc-herodice-0.2.6.js`](https://github.com/Dev-cepticon/storyform/blob/v0.2.6/tools/macros/fix-npc-herodice-0.2.6.js)
+  into a new Script macro and run it. It gives existing NPCs 0 Hero Dice,
+  keeps any pool you gave an NPC on purpose, and is safe to run again.
+- Once-per-round actions that earlier versions already erased cannot be
+  recovered. Re-enter them.
+
 ### Added
 
 - MIT `LICENSE` for the code, and a `NOTICE` stating that the Storyform rules
@@ -26,7 +42,6 @@ How to add an entry:
 - Upgrade macro `tools/macros/fix-npc-herodice-0.2.6.js`. If you are
   upgrading a world, run it once as GM to give existing NPCs 0 Hero Dice. It is
   safe to run again. NPCs whose maximum you raised keep their pool. (S0-08)
-- <!-- S0-xx: one line per new feature -->
 
 ### Changed
 
@@ -45,7 +60,6 @@ How to add an entry:
 - Once-per-round actions on Class and Background items are now edited as a
   list, with Add and Delete buttons. (S0-06)
 - Debug messages are no longer written to the browser console. (S0-04)
-- <!-- S0-xx: one line per change in behavior or default value -->
 
 ### Fixed
 
@@ -61,13 +75,41 @@ How to add an entry:
 - Broken markup in four sheet templates is repaired. (S0-11)
 - Pressing Cancel in the roll dialog no longer makes the roll anyway. This
   applies to skill, ability and attack rolls. (S0-20)
-- <!-- S0-xx: one line per bug fix -->
+- The weapon, armor, Class, Background and Derp sheets were unusable on
+  Foundry 13.351: every field was locked, the item image filled the window,
+  and the sheet could not scroll. They are now editable, the image is sized
+  to the header, and long sheets scroll. (S0-19)
+- Edits on the weapon and armor sheets were saved twice and could be lost.
+  (S0-05)
+- Clicking a portrait now opens the image picker on every character, NPC and
+  item sheet. (S0-10)
+- Dropping a second Race, Class or Background on a character replaced the old
+  one without asking, and could lose it if the new one failed to add.
+  Storyform now asks first, and removes the old one only after the new one is
+  on the character. Dragging an origin within its own sheet no longer deletes
+  it. (S0-09)
+- Saving a Race, Class or Background no longer resets a skill modifier's type
+  or a once-per-round action's cost. A Background skill modifier set to Base
+  is no longer saved as Primary. (S0-06)
 
 ### Removed
 
 - An unused commercial font file, which the system could not redistribute. It
   has also been removed from the repository history. (S0-01)
-- <!-- S0-xx: one line per removed feature or file -->
+- A settings button in the header of the NPC, Class, Background and Derp
+  sheets that did nothing. Foundry's own "Configure Sheet" control remains.
+  (S0-10)
+
+### Known issues
+
+- Some labels on the weapon sheet header are missing or unclear (Category has
+  no label), and labels at the left edge of item sheets can be clipped.
+- NPC Hero Dice can't be edited on the NPC sheet yet, and NPC skills show
+  internal names (for example `firstAid`).
+- A new character shows "No Race" but leaves Class and Background blank.
+- Chat card text has low contrast.
+- The "Change Image" tooltip is not translated.
+- Dropping the same Race again asks to replace it with itself.
 
 ## [0.2.5] - 2026-04-03
 
@@ -115,3 +157,6 @@ Development version, never published as a release.
 - Skill checks and attack rolls with Hero Dice.
 - Weapon, armor, Race, Class, Background and Derp sheets save their data.
 - Optional trace logging for development.
+
+[Unreleased]: https://github.com/Dev-cepticon/storyform/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/Dev-cepticon/storyform/releases/tag/v0.2.6
