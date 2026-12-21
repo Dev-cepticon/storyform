@@ -128,7 +128,8 @@ export async function rollSkill(actor, skillKey, options = {}) {
     const currentHeroDice = actor.system.attributes.herodice.value;
 
     // ── Dialog ────────────────────────────────────────────
-    let heroDiceSpend = 0;
+    // Assigned on both branches below: from the dialog, or from options when the dialog is skipped.
+    let heroDiceSpend;
     if (!options.skipDialog) {
         const result = await getRollOptions({
             label,
