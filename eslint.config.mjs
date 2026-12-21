@@ -24,7 +24,10 @@ const foundryGlobals = {
   ActiveEffect: "readonly",
   TextEditor: "readonly",
   fromUuid: "readonly",
-  fromUuidSync: "readonly"
+  fromUuidSync: "readonly",
+  Folder: "readonly",
+  Macro: "readonly",
+  Scene: "readonly"
 };
 
 export default [
@@ -48,10 +51,19 @@ export default [
     }
   },
   {
-    files: ["tools/**/*.mjs", "tests/**/*.mjs", "*.config.mjs"],
+    // Node tooling: build scripts and unit tests.
+    files: ["tools/**/*.mjs", "tests/**/*.test.mjs", "*.config.mjs"],
     languageOptions: {
       globals: { ...globals.node }
     },
+    rules: {
+      "no-console": "off"
+    }
+  },
+  {
+    // Scripts pasted into the Foundry console or a macro (browser + Foundry globals).
+    // They report to the console on purpose.
+    files: ["tools/macros/**/*.js", "tests/fixtures/**/*.js", "tests/probe/**/*.js"],
     rules: {
       "no-console": "off"
     }

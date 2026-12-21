@@ -9,9 +9,10 @@ import { fileURLToPath } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /**
- * Allow-list of paths that go into the release (REL-13). Anything not listed stays out:
- * less/, docs/, tests/, tools/, rules/, planning/, dotfiles and Node files.
- * Optional entries are included only if they exist at the chosen ref.
+ * Allow-list of paths that go into the release (REL-13). It must match the table in
+ * docs/RELEASING.md; change both in the same commit. Anything not listed stays out:
+ * assets/ (placeholder art no feature displays), less/, docs/, tests/, tools/, rules/,
+ * planning/, dotfiles and Node files.
  */
 const RELEASE_PATHS = [
   "system.json",
@@ -19,9 +20,13 @@ const RELEASE_PATHS = [
   "storyform.css",
   "module",
   "templates",
-  "lang"
+  "lang",
+  "LICENSE",
+  "NOTICE",
+  "CHANGELOG.md"
 ];
-const OPTIONAL_RELEASE_PATHS = ["assets", "packs", "LICENSE", "README.md", "CHANGELOG.md"];
+/** Included only if present at the chosen ref: compiled packs arrive with the content pipeline (E10). */
+const OPTIONAL_RELEASE_PATHS = ["packs"];
 
 /** Runs git in the repo root and returns trimmed stdout. */
 function git(...args) {
@@ -50,6 +55,12 @@ if (ref.startsWith("v") && ref !== `v${refManifest.version}`) {
   console.error(
     `Tag ${ref} does not match system.json version ${refManifest.version} at that tag.`
   );
+  process.exit(1);
+}
+
+const missingPaths = RELEASE_PATHS.filter((entryPath) => !existsAtRef(ref, entryPath));
+if (missingPaths.length > 0) {
+  console.error(`Required release paths missing at ${ref}: ${missingPaths.join(", ")}`);
   process.exit(1);
 }
 
