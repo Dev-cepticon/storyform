@@ -1,5 +1,10 @@
+import { buildOriginSchema } from "./shared-schema.mjs";
+//import { log } from "../utility/utility.mjs";
+
+
 export default class RaceData extends foundry.abstract.TypeDataModel {
 
+  /** @override */
   static defineSchema() {
     const {
       NumberField,
@@ -11,60 +16,52 @@ export default class RaceData extends foundry.abstract.TypeDataModel {
     } = foundry.data.fields;
 
     return {
+      config: new SchemaField({
+        hasAbilities: new BooleanField({ initial: true }),
+        hasSkills: new BooleanField({ initial: false }),
+        hasAction: new BooleanField({initial: false}),
+        hasHeroDice: new BooleanField({initial: false}),
+        editMode: new BooleanField({initial: false}),
+        showSidebar: new BooleanField({initial: false})
+      }),
 
+      // name: new StringField({
+      //   required: true,
+        
+      // }),
+      hpBonus: new NumberField({
+        required: true, integer: true, initial: 0,
+        label: "STORYFORM.RaceHpBonus"
+      }),
       size: new StringField({
         initial: "medium",
-        choices: ["small", "medium", "large"],
+        choices: ["tiny", "small", "medium", "large", "huge"],
         label: "STORYFORM.RaceSize"
       }),
-
       age: new SchemaField({
         maturity: new NumberField({ integer: true, initial: 18 }),
-        max:      new NumberField({ integer: true, initial: 100 })
+        max: new NumberField({ integer: true, initial: 100 })
       }),
-
       // Movement speed in squares
       movement: new NumberField({
         required: true, integer: true,
         min: 1, initial: 3,
         label: "STORYFORM.AttributeMovement"
       }),
-
-      // Ability DC modifiers. Negative = beneficial (lowers DC).
-      // e.g. Shadow Elf: -2 Dexterity, -1 Intelligence
-      abilityModifiers: new ArrayField(
-        new SchemaField({
-          ability:  new StringField({
-            required: true,
-            choices: ["str", "dex", "int", "cha"]
-          }),
-          modifier: new NumberField({
-            required: true, integer: true, initial: -1
-          })
-        }),
-        { label: "STORYFORM.RaceAbilityModifiers" }
-      ),
-
-      // Skill DC modifiers
-      // e.g. Shadow Elf: +1 Melee, -1 Stealth
-      skillModifiers: new ArrayField(
-        new SchemaField({
-          skill:    new StringField({ required: true }),
-          modifier: new NumberField({
-            required: true, integer: true, initial: -1
-          })
-        }),
-        { label: "STORYFORM.RaceSkillModifiers" }
-      ),
-
-      // Optional racial trait — toggle to show/hide fields
+      //Optional racial trait — toggle to show/hide fields
       racialTrait: new SchemaField({
-        hasTrait:    new BooleanField({ initial: false }),
-        name:        new StringField({ initial: "" }),
+        hasTrait: new BooleanField({ initial: false }),
+        name: new StringField({ initial: "" }),
         description: new StringField({ initial: "" })
       }),
+      description: new HTMLField({
+        required: true,
+        initial: "",
+        label: "STORYFORM.Description"
+      }),
+      //build out all mods and actions so that GMs can toggle custom origins that defy the rules.
+      ...buildOriginSchema(),
 
-      description: new HTMLField({ initial: "" })
     };
   }
 }

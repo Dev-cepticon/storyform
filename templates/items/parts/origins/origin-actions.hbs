@@ -1,0 +1,59 @@
+{{!--
+Once-per-round actions list for origin items (race, class, background).
+Edits the `system.oncePerturn` ArrayField one indexed entry at a time.
+
+Hash params:
+  alwaysEdit  true on sheets that have no edit-mode toggle (class,
+              background: they have no `system.config` schema). The race
+              sheet omits it and keeps its edit/view switch.
+
+Actions used: addAction, deleteAction (data-index). Each sheet registers its own.
+--}}
+<div class="form-group">
+  <label>{{localize "STORYFORM.Origin.OncePerRound"}}</label>
+
+
+  {{#if (or alwaysEdit system.config.editMode)}}
+  <div class="array-list">
+    {{#each system.oncePerturn as |action i|}}
+    <div class="sf-card">
+      <div class=" sf-card-header">
+        {{!-- `cost` isn't edited here (nothing uses it yet), but the whole array
+        is submitted, so send it back unchanged instead of resetting it to 0. --}}
+        <input type="hidden" name="system.oncePerturn.{{i}}.cost" value="{{action.cost}}" data-dtype="Number" />
+        <input type="text" name="system.oncePerturn.{{i}}.name" value="{{action.name}}"
+          placeholder="{{localize "STORYFORM.Origin.ActionNamePlaceholder"}}"
+          aria-label="{{localize "STORYFORM.Origin.ActionNamePlaceholder"}}" />
+        <button type="button" class="array-delete" data-action="deleteAction" data-index="{{i}}"
+          aria-label="{{localize "STORYFORM.Origin.DeleteAction"}}" data-tooltip="{{localize "STORYFORM.Origin.DeleteAction"}}">
+          <i class="fas fa-trash" aria-hidden="true"></i>
+        </button>
+      </div>
+      <textarea name="system.oncePerturn.{{i}}.description"
+        placeholder="{{localize "STORYFORM.Origin.ActionDescriptionPlaceholder"}}"
+        aria-label="{{localize "STORYFORM.Origin.ActionDescriptionPlaceholder"}}">{{action.description}}</textarea>
+    </div>
+    {{/each}}
+    <button type="button" class="array-add" data-action="addAction">
+      <i class="fas fa-plus" aria-hidden="true"></i> {{localize "STORYFORM.Origin.AddAction"}}
+    </button>
+  </div>
+  {{else}}
+  {{!-- VIEW MODE --}}
+  <div class="array-list view-mode">
+    {{#each system.oncePerturn as |action|}}
+    <div class="sf-card">
+      <div class=" sf-card-header">
+        <span class="action-name">{{action.name}}</span>
+      </div>
+      <div class="description-text">
+        {{action.description}}
+      </div>
+    </div>
+    {{else}}
+    <span class="none-text">{{localize "STORYFORM.None"}}</span>
+    {{/each}}
+  </div>
+  {{/if}}
+
+</div>

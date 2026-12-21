@@ -1,0 +1,15 @@
+<div class="config-sidebar-inner">
+  <div class="config-section">
+    <h4>{{localize "STORYFORM.Config.RaceSettings"}}</h4>
+    <label class="sf-checkbox-label">
+      <input type="checkbox" name="system.racialTrait.hasTrait" {{checked system.racialTrait.hasTrait}}>
+      {{localize "STORYFORM.RacialTrait.HasRacialTrait"}}
+    </label>
+
+  </div>
+
+  <hr>
+
+  {{!-- Call the Shared Toggles --}}
+  {{> "systems/storyform/templates/items/parts/config/common-toggles.hbs"}}
+</div>

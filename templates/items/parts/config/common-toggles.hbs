@@ -1,0 +1,36 @@
+<div class="config-section">
+  <h4>{{localize "STORYFORM.Origin.Actions"}}</h4>
+
+
+  <div class="form-group stacked">
+
+    {{#if optional.abilities}}
+    <label class="sf-checkbox-label">
+      <input type="checkbox" name="system.config.hasAbilities" {{checked system.config.hasAbilities}}>
+      {{localize "STORYFORM.AbilityModifiers"}}
+    </label>
+    {{/if}}
+
+    {{#if optional.skills}}
+    <label class="sf-checkbox-label">
+      <input type="checkbox" name="system.config.hasSkills" {{checked system.config.hasSkills}}>
+      {{localize "STORYFORM.SkillModifiers"}}
+    </label>
+    {{/if}}
+
+    {{#if optional.oncePerTurn}}
+    <label class="sf-checkbox-label">
+      <input type="checkbox" name="system.config.hasAction" {{checked system.config.hasAction}}>
+      {{localize "STORYFORM.OncePerturn"}}
+    </label>
+    {{/if}}
+
+    {{#if optional.heroDiceAbilities}}
+    <label class="sf-checkbox-label">
+      <input type="checkbox" name="system.config.hasHeroDice" {{checked system.config.hasHeroDice}}>
+      {{localize "STORYFORM.HeroDiceAbilities"}}
+    </label>
+    {{/if}}
+
+  </div>
+</div>

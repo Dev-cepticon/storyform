@@ -1,0 +1,161 @@
+{{!-- Description Tab --}}
+<div class="tab {{tabs.primary.description}}" data-tab="description" data-group="primary">
+
+
+  <div class=" sf-section-card">
+    <div class="sf-card-header">
+      <label>{{localize "STORYFORM.Description"}}</label>
+    </div>
+    {{#if system.config.editMode}}
+    {{!-- EDIT MODE: Editor is always active (toggled="true") --}}
+    <prose-mirror name="system.description" value="{{system.description}}" collaborative="false">
+      {{{enrichedDescription}}}
+    </prose-mirror>
+    {{else}}
+    {{!-- VIEW MODE: Pure HTML display, no editor furniture or icons --}}
+    <div class="description-view enriched-content">
+      {{{enrichedDescription}}}
+    </div>
+    {{/if}}
+  </div>
+
+
+</div>
+
+{{!-- Details Tab --}}
+<div class="tab {{tabs.primary.details}}" data-tab="details" data-group="primary">
+
+  {{!-- Physical Basics --}}
+  <section class="sf-section-card">
+    <div class="sf-card-header">
+      <label>{{localize "STORYFORM.Race.PhysicalTraits"}}</label>
+    </div>
+
+    <div class="sf-grid-columns cols-2 sf-card-body">
+      {{!-- Size --}}
+      <div class="sf-grid-row">
+        <label>{{localize "STORYFORM.Size"}}:</label>
+        <div class="value-container">
+          {{#if system.config.editMode}}
+          <select name="system.size">
+            {{#each sizeChoices as |c|}}
+            {{!-- In an array loop: 'c' is the object, so we must access properties --}}
+            <option value="{{c.key}}" {{#if (eq ../system.size c.key)}}selected{{/if}}>
+              {{c.label}}
+            </option>
+            {{/each}}
+          </select>
+          {{else}}
+          <span class="value-text">{{capitalize system.size}}</span>
+          {{/if}}
+        </div>
+      </div>
+      {{!-- Age --}}
+      <div class="sf-grid-row">
+        <label>{{localize "STORYFORM.Race.Age"}}:</label>
+        <div class="value-container">
+          {{#if system.config.editMode}}
+          <span>{{localize "STORYFORM.Race.Maturity"}}</span>
+          <input type="number" name="system.age.maturity" value="{{system.age.maturity}}">
+          <span>{{localize "STORYFORM.Race.LifeSpan"}}</span>
+          <input type="number" name="system.age.max" value="{{system.age.max}}">
+          {{else}}
+          <span class="value-text">
+            {{localize "STORYFORM.Race.Maturity"}} {{system.age.maturity}} /
+            {{localize "STORYFORM.Race.LifeSpan"}} {{system.age.max}}
+          </span>
+          {{/if}}
+        </div>
+      </div>
+      {{!-- Hit Points --}}
+      <div class="sf-grid-row">
+        <label>{{localize "STORYFORM.RaceHpBonus"}}:</label>
+        <div class="value-container">
+          {{#if system.config.editMode}}
+          <input type="number" name="system.hpBonus" value="{{system.hpBonus}}" />
+          {{else}}
+          <span class="value-text">+{{system.hpBonus}} {{localize "STORYFORM.AttributeHp"}}</span>
+          {{/if}}
+        </div>
+      </div>
+      {{!-- Movement --}}
+      <div class="sf-grid-row">
+        <label>{{localize "STORYFORM.AttributeMovement"}} ({{localize
+          "STORYFORM.Distance.Square"}}s): </label>
+        <div class="value-container">
+          {{#if system.config.editMode}}
+          <input type="number" name="system.movement" value="{{system.movement}}">
+          {{else}}
+          <span class="value-text">{{system.movement}} {{localize "STORYFORM.Distance.Square"}}s</span>
+          {{/if}}
+
+        </div>
+      </div>
+    </div>
+
+
+    {{#if system.racialTrait.hasTrait}}
+    <div class="sf-card {{ifThen system.config.editMode 'edit-mode' 'view-mode'}}">
+      <div class="sf-card-header">
+        <i class="fa-solid fa-dna"></i>
+        {{#if system.config.editMode}}
+        <input type="text" name="system.racialTrait.name" value="{{system.racialTrait.name}}"
+          placeholder="Trait name..." />
+        {{else}}
+        <span class="trait-name">{{system.racialTrait.name}}</span>
+        {{/if}}
+      </div>
+
+      <div class="sf-card-body">
+        {{#if system.config.editMode}}
+        <textarea name="system.racialTrait.description"
+          placeholder="Trait description...">{{system.racialTrait.description}}</textarea>
+        {{else}}
+        <p class="description-text">{{system.racialTrait.description}}</p>
+        {{/if}}
+      </div>
+    </div>
+    {{/if}}
+
+  </section>
+
+  {{!-- Dynamic Sections (Toggled via Config Sidebar) --}}
+
+  <section class="sf-section-card">
+    <div class="sf-card-header">
+      <label>{{localize "STORYFORM.Origin.Modifiers"}}</label>
+    </div>
+    <div class="origin-sections">
+
+
+      {{#if system.config.hasAbilities}}
+      {{> "systems/storyform/templates/items/parts/origins/origin-modifiers.hbs"
+      label= (localize "STORYFORM.AbilityModifiers")
+      modList=system.abilityModifiers
+      choices=abilityChoices
+      path="system.abilityModifiers"
+      typeKey="ability"}}
+      {{/if}}
+
+
+
+      {{#if system.config.hasSkills}}
+      {{> "systems/storyform/templates/items/parts/origins/origin-modifiers.hbs"
+      label="STORYFORM.SkillModifiers"
+      modList=system.skillModifiers
+      choices=skillChoices
+      path="system.skillModifiers"
+      typeKey="skill"}}
+      {{/if}}
+
+      {{#if system.config.hasAction}}
+      {{> "systems/storyform/templates/items/parts/origins/origin-actions.hbs"}}
+      {{/if}}
+
+      {{#if system.config.hasHeroDice}}
+      {{> "systems/storyform/templates/items/parts/origins/origin-herodice.hbs"}}
+      {{/if}}
+
+    </div>
+  </section>
+</div>

@@ -1,15 +1,6 @@
 {
   "STORYFORM.SystemName": "Storyform",
 
-  "TYPES.Actor.character": "Character",
-  "TYPES.Actor.npc": "NPC",
-  "TYPES.Item.weapon": "Weapon",
-  "TYPES.Item.armor": "Armor",
-  "TYPES.Item.class": "Class",
-  "TYPES.Item.race": "Race",
-  "TYPES.Item.background": "Background",
-  "TYPES.Item.derp": "Derp",
-
   "STORYFORM.ActorCharacter": "Character",
   "STORYFORM.ActorNpc": "NPC",
 
@@ -51,6 +42,8 @@
   "STORYFORM.AttributeHeroDice": "Hero Dice",
   "STORYFORM.AttributeMovement": "Movement",
   "STORYFORM.AttributeDefense": "Damage Resistance",
+  "STORYFORM.Attribute.SpeedFromRaceHint": "Set by the character's race. Edit the race item to change it.",
+  "STORYFORM.Attribute.DrFromArmorHint": "From the one equipped armor. Edit or equip armor to change it.",
 
   "STORYFORM.DetailsRace": "Race",
   "STORYFORM.DetailsClass": "Class",
@@ -74,15 +67,30 @@
   "STORYFORM.ArmorTier": "Tier",
   "STORYFORM.ArmorProperties": "Properties",
 
-  "STORYFORM.ClassHpBonus": "HP Bonus",
-  "STORYFORM.ClassSkillBonuses": "Skill Bonuses",
+  "STORYFORM.ClassSkillBonuses": "Skill Modifier",
   "STORYFORM.ClassHeroDiceAbilities": "Hero Dice Abilities",
 
+  "STORYFORM.AbilityModifiers":"Ability Modifiers",
+  "STORYFORM.SkillModifiers":"Skill Modifiers",
+  "STORYFORM.OncePerturn":"Once-Per-Turn Action",
+  "STORYFORM.HeroDiceAbilities":"Hero Dice Action",
+
+
   "STORYFORM.RaceSize": "Size",
+  "STORYFORM.Race.PhysicalTraits": "Physical Traits",
+  "STORYFORM.Race.Age": "Age",
+  "STORYFORM.Race.Maturity": "Maturity",
+  "STORYFORM.Race.LifeSpan": "Life Span",
+  "STORYFORM.Race.Movement": "Movement",
+  "STORYFORM.RaceHpBonus": "HP Bonus",
+  "STORYFORM.RacialTrait.RacicalTrait" : "Racial Trait",
+  "STORYFORM.RacialTrait.HasRacialTrait": "Has Racial Trait",
   "STORYFORM.RaceAbilityModifiers": "Ability Modifiers",
   "STORYFORM.RaceSkillModifiers": "Skill Modifiers",
+  "STORYFORM.RaceOncePerturn": "Once Per Turn",
+  "STORYFORM.RaceHeroDiceAbilities": "Hero Dice Abilities",
 
-  "STORYFORM.BackgroundSkillBonuses": "Skill Bonuses",
+  "STORYFORM.BackgroundSkillModifier": "Skill Modifier",
   "STORYFORM.BackgroundHeroDiceAbilities": "Hero Dice Abilities",
   "STORYFORM.BackgroundOncePerturn": "Once Per Turn",
 
@@ -91,12 +99,15 @@
   "STORYFORM.DerpBonusValue": "Bonus Value",
   "STORYFORM.DerpBonusCondition": "Bonus Condition",
 
+  "STORYFORM.Description": "Description",
+
   "STORYFORM.RollSkill": "Skill Check",
   "STORYFORM.RollAttack": "Attack Roll",
   "STORYFORM.RollSuccess": "Success",
   "STORYFORM.RollFailure": "Failure",
   "STORYFORM.RollCriticalSuccess": "Critical Success!",
   "STORYFORM.RollCriticalFailure": "Critical Failure!",
+  "STORYFORM.Roll.InvalidDamageFormula": "{weapon} has an invalid damage formula \"{formula}\". Damage was not rolled.",
 
   "STORYFORM.HeroDiceSpend": "Spend Hero Dice",
   "STORYFORM.HeroDiceEarn": "Earn Hero Die",
@@ -106,5 +117,47 @@
   "STORYFORM.CombatMove": "Move",
   "STORYFORM.CombatAttack": "Attack",
   "STORYFORM.CombatInteract": "Interact",
-  "STORYFORM.CombatSpecial": "Special"
+  "STORYFORM.CombatSpecial": "Special",
+
+  "STORYFORM.Size":"Size",
+  "STORYFORM.SizeTiny": "Tiny",
+  "STORYFORM.SizeSmall": "Small",
+  "STORYFORM.SizeMedium": "Medium",
+  "STORYFORM.SizeLarge": "Large",
+  "STORYFORM.SizeHuge": "Huge",
+
+  "STORYFORM.StanceFriendly":"Friendly",
+  "STORYFORM.StanceNeutral":"Neutral",
+  "STORYFORM.StanceHostile":"Hostile",
+
+  "STORYFORM.Config.Config": "Config",
+  "STORYFORM.Config.RaceSettings": "Race Settings",
+  "STORYFORM.Config.ClassSettings": "Class Settings",
+  "STORYFORM.Origin.Actions": "Origin Actions",
+  "STORYFORM.Origin.Modifiers": "Origin Modifiers",
+  "STORYFORM.Origin.ModifierType": "Modifier type",
+  "STORYFORM.Origin.ModifierTypeBase": "Base",
+  "STORYFORM.Origin.ModifierTypePrimary": "Primary",
+  "STORYFORM.Origin.ModifierTypeRelated": "Related",
+  "STORYFORM.Origin.OncePerRound": "Once per Round",
+  "STORYFORM.Origin.ReplaceTitle": "Replace {type}",
+  "STORYFORM.Origin.ReplaceConfirm": "Replace {old} with {new}?",
+  "STORYFORM.Origin.ReplaceFailed": "{new} could not be added, so {old} was kept.",
+  "STORYFORM.Origin.ActionNamePlaceholder": "Action name",
+  "STORYFORM.Origin.ActionDescriptionPlaceholder": "What the action does",
+  "STORYFORM.Origin.AddAction": "Add action",
+  "STORYFORM.Origin.DeleteAction": "Delete action",
+  "STORYFORM.Distance.Square":"Square",
+  "STORYFORM.None":"None",
+
+ 
+
+  "TYPES.Actor.character": "Character",
+  "TYPES.Actor.npc": "NPC",
+  "TYPES.Item.weapon": "Weapon",
+  "TYPES.Item.armor": "Armor",
+  "TYPES.Item.class": "Class",
+  "TYPES.Item.race": "Race",
+  "TYPES.Item.background": "Background",
+  "TYPES.Item.derp": "Derp"
 }

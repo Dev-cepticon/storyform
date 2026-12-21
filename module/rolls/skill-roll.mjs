@@ -1,3 +1,7 @@
+import { log } from "../utility/utility.mjs";
+
+/** Damage formula used when a weapon has neither its own nor a tier default. */
+const FALLBACK_DAMAGE_FORMULA = "1d4";
 
 /**
  * Present the roll dialog and return the player's choices.
@@ -17,7 +21,9 @@ async function getRollOptions({ label, dc, heroDice, attackIndex = 0 }) {
     const attackPenalty = attackIndex * 2;
     const effectiveDC = dc + attackPenalty;
 
-    return await DialogV2.wait({
+    log(`Opening Roll Dialog for ${label} (Base DC: ${dc}, Penalty: ${attackPenalty})`);
+
+    const choice = await DialogV2.wait({
         window: {
             title: "Roll Options",
             classes: ["storyform", "roll-dialog-window"]
@@ -75,11 +81,16 @@ async function getRollOptions({ label, dc, heroDice, attackIndex = 0 }) {
             },
             {
                 action: "cancel",
-                label: "Cancel",
-                callback: () => null
+                label: "Cancel"
             }
         ]
     }).catch(() => null); // X button dismissal returns null same as cancel
+
+    // v13 DialogV2.wait resolves a button whose callback returns nothing with
+    // the button's action string, so Cancel came back as "cancel" and the roll
+    // went ahead (S0-20). Only the Roll button returns an options object;
+    // treat anything else (Cancel, X, Escape) as a cancel.
+    return (choice !== null && typeof choice === "object") ? choice : null;
 }
 
 /**
@@ -106,8 +117,10 @@ export async function rollSkill(actor, skillKey, options = {}) {
     const labelKey = `STORYFORM.Skill${skillKey.charAt(0).toUpperCase()}${skillKey.slice(1)}`;
     const label = options.label ?? game.i18n.localize(labelKey) ?? skillKey;
 
+    log(`Rolling Skill: ${label} for ${actor.name}`);
+
     // Base DC + any situational modifier the GM has applied
-    const baseDC = (options.dcOverride ?? skill.dc) + (options.dcModifier ?? 0);
+    const baseDC = (options.dcOverride ?? skill.total) + (options.dcModifier ?? 0);
     const attackIndex = options.attackIndex ?? 0;
     const attackPenalty = attackIndex * 2;
     const effectiveDC = baseDC + attackPenalty;
@@ -115,7 +128,6 @@ export async function rollSkill(actor, skillKey, options = {}) {
     const currentHeroDice = actor.system.attributes.herodice.value;
 
     // ── Dialog ────────────────────────────────────────────
-
     let heroDiceSpend = 0;
     if (!options.skipDialog) {
         const result = await getRollOptions({
@@ -126,13 +138,17 @@ export async function rollSkill(actor, skillKey, options = {}) {
         });
 
         // Player cancelled
-        if (result === null) return;
-        console.log("result.heroDiceSpend " + result.heroDiceSpend)
+        if (!result) {
+            log("Roll cancelled by user.");
+            return;
+        }
+        log("result.heroDiceSpend " + result.heroDiceSpend)
         heroDiceSpend = result.heroDiceSpend;
-        console.log("heroDiceSpend " + heroDiceSpend)
+        log("heroDiceSpend " + heroDiceSpend)
     } else {
         heroDiceSpend = options.heroDiceSpend ?? 0;
     }
+    log(`Hero Dice Spent: ${heroDiceSpend}`);
 
     // ── Build the dice formula ────────────────────────────
 
@@ -145,6 +161,8 @@ export async function rollSkill(actor, skillKey, options = {}) {
     const roll = await new Roll(formula).evaluate();
     const d20 = roll.dice[0].results[0].result;  // The d20 result specifically
     const total = roll.total;
+
+    log(`Formula: ${formula} | Total: ${total} (d20: ${d20}) vs DC: ${effectiveDC}`);
 
     // ── Determine result ──────────────────────────────────
 
@@ -167,6 +185,7 @@ export async function rollSkill(actor, skillKey, options = {}) {
             "system.attributes.herodice.value":
                 Math.max(0, currentHeroDice - heroDiceSpend)
         });
+        log(`Deducted ${heroDiceSpend} Hero Dice. New total: ${actor.system.attributes.herodice.value}`);
     }
 
     // ── Build chat flavor ─────────────────────────────────
@@ -225,9 +244,9 @@ export async function rollSkill(actor, skillKey, options = {}) {
  */
 export async function rollAttack(actor, weapon, options = {}) {
 
+    log(`Initiating Attack with ${weapon.name}`);
     // Determine which skill drives this attack
     const skillKey = options.skillKey ?? _getAttackSkill(weapon);
-
     const label = `Attack — ${weapon.name}`;
 
     // ── Attack roll ───────────────────────────────────────
@@ -245,9 +264,21 @@ export async function rollAttack(actor, weapon, options = {}) {
 
     if (attackResult.isSuccess || attackResult.isCritical) {
 
-        const damageFormula = weapon.system.damage
-            ?? weapon.system.defaultDamage
-            ?? "1d4";
+        // A blank Damage field falls back to the tier default. Before 0.2.6
+        // `??` let an empty string through and `new Roll("")` threw (B6).
+        const damageFormula = weapon.system.damage?.trim()
+            || weapon.system.defaultDamage
+            || FALLBACK_DAMAGE_FORMULA;
+
+        // An invalid formula (e.g. "2d") warns and skips the damage roll
+        // instead of throwing; the attack card has already been posted.
+        if (!Roll.validate(damageFormula)) {
+            ui.notifications.warn(game.i18n.format("STORYFORM.Roll.InvalidDamageFormula", {
+                formula: damageFormula,
+                weapon: weapon.name
+            }));
+            return { attackResult, damageRoll: null, finalDamage: 0 };
+        }
 
         // Critical hit doubles the damage dice
         const finalFormula = attackResult.isCritical
@@ -260,6 +291,8 @@ export async function rollAttack(actor, weapon, options = {}) {
         const targetDR = options.targetDR ?? 0;
         const rawDamage = damageRoll.total;
         const finalDamage = Math.max(0, rawDamage - targetDR);
+
+        log(`Damage Formula: ${finalFormula} | Raw: ${damageRoll.total} | vs DR: ${targetDR} | Final: ${finalDamage}`);
 
         const drText = targetDR > 0
             ? ` <span class="dr-note">(${rawDamage} − ${targetDR} DR)</span>`
@@ -291,7 +324,7 @@ export async function rollAttack(actor, weapon, options = {}) {
 
         return { attackResult, damageRoll, finalDamage };
     }
-
+    log("Attack Missed.");
     return { attackResult, damageRoll: null, finalDamage: 0 };
 }
 
@@ -318,7 +351,7 @@ function _getAttackSkill(weapon) {
  * @param {number} [dcModifier]  Situational modifier to apply on top
  */
 export async function rollAbilityCheck(actor, abilityKey, dcModifier = 0) {
-
+    log(`Rolling Ability Check: ${abilityKey}`);
     const ability = actor.system.abilities[abilityKey];
     if (!ability) {
         ui.notifications.warn(`Unknown ability: ${abilityKey}`);
@@ -337,7 +370,7 @@ export async function rollAbilityCheck(actor, abilityKey, dcModifier = 0) {
     return rollSkill(actor, representativeSkill, {
         label,
         dcModifier,
-        dcOverride: ability.dc  // ← uses the ability DC, not the skill DC
+        dcOverride: ability.total  // ← uses the ability DC, not the skill DC
     });
 }
 
@@ -346,11 +379,5 @@ export async function rollAbilityCheck(actor, abilityKey, dcModifier = 0) {
  * Used when a GM calls for a raw ability check.
  */
 function _abilityToSkill(abilityKey) {
-    const map = {
-        str: "athletics",
-        dex: "stealth",
-        int: "perception",
-        cha: "charm"
-    };
-    return map[abilityKey] ?? "athletics";
+    return CONFIG.STORYFORM.skillsByAbility[abilityKey]?.[0]?.key ?? "athletics";
 }

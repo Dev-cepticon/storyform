@@ -1,0 +1,18 @@
+# Normalize text files to LF in the repository; Git converts on checkout per platform.
+* text=auto
+
+# Binary assets: never convert
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.docx binary
+*.pdf binary
+*.db binary
+*.ldb binary

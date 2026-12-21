@@ -1,73 +1,57 @@
 {{! templates/items/class-sheet.hbs }}
 
-<form class="storyform sheet item class" autocomplete="off">
+<div class="storyform sheet item class">
 
   {{!-- Header --}}
   <header class="item-header">
-    <img class="item-img" src="{{item.img}}"
-         data-edit="img" title="{{item.name}}" />
+    <img class="item-img" src="{{item.img}}" data-action="editImage" data-edit="img" alt="{{item.name}}" title="{{item.name}}" />
     <div class="item-header-fields">
-      <input class="item-name" type="text" name="name"
-             value="{{item.name}}" placeholder="Class Name" />
-      <input class="item-role" type="text" name="system.role"
-             value="{{system.role}}"
-             placeholder="Role description..." />
+      <input class="item-name" type="text" name="name" value="{{item.name}}" placeholder="Class Name" />
+      <input class="item-role" type="text" name="system.role" value="{{system.role}}"
+        placeholder="Role description..." />
     </div>
   </header>
 
   {{!-- Body --}}
   <section class="item-body">
 
-    {{!-- HP Bonus --}}
+    {{!-- Skill Modifiers--}}
     <div class="form-group">
-      <label>{{localize "STORYFORM.ClassHpBonus"}}</label>
-      <div class="form-fields">
-        <input type="number" name="system.hpBonus"
-               value="{{system.hpBonus}}" />
-        <span class="form-hint">Added to base HP of 15</span>
-      </div>
-    </div>
-
-    {{!-- Skill Bonuses --}}
-    <div class="form-group">
-      <label>{{localize "STORYFORM.ClassSkillBonuses"}}</label>
+      <label>{{localize "STORYFORM.RaceSkillModifiers"}}</label>
       <div class="array-list">
-        {{#each system.skillBonuses as |bonus i|}}
+        {{#each system.skillModifiers as |mod i|}}
         <div class="array-row">
-          <select name="system.skillBonuses.{{i}}.skill">
-            {{#each ../skillChoices as |choice|}}
-            <option value="{{choice.key}}"
-              {{#if (eq choice.key ../bonus.skill)}}selected{{/if}}>
+          <select name="system.skillModifiers.{{i}}.skill">
+            {{#each @root.skillChoices as |choice|}}
+            <option value="{{choice.key}}" {{#if (eq mod.skill choice.key)}}selected{{/if}}>
               {{choice.label}}
             </option>
             {{/each}}
           </select>
-          <input type="number"
-                 name="system.skillBonuses.{{i}}.modifier"
-                 value="{{bonus.modifier}}" />
-          <a class="array-delete skill-bonus-delete"
-             data-index="{{i}}" title="Remove">
+
+          <input type="number" name="system.skillModifiers.{{i}}.modifier" value="{{mod.modifier}}" step="1"
+            data-dtype="Number" />
+          {{!-- The class sheet has no type picker, but every submit sends the
+          whole array: without this the stored `type` reset to "base". --}}
+          <input type="hidden" name="system.skillModifiers.{{i}}.type" value="{{mod.type}}" />
+
+          {{!-- Action changed to deleteSkillMod --}}
+          <a class="array-delete" data-action="deleteSkillMod" data-index="{{i}}" title="Remove">
             <i class="fas fa-trash"></i>
           </a>
         </div>
         {{/each}}
-        <button type="button" class="skill-bonus-add array-add">
-          <i class="fas fa-plus"></i> Add Skill Bonus
+
+        {{!-- Action changed to addSkillMod --}}
+        <button type="button" class="array-add" data-action="addSkillMod">
+          <i class="fas fa-plus"></i> Add Skill Modifier
         </button>
       </div>
     </div>
 
-    {{!-- Once Per Turn --}}
-    <div class="form-group">
-      <label>Once Per Turn</label>
-      <div class="named-block">
-        <input type="text" name="system.oncePerturn.name"
-               value="{{system.oncePerturn.name}}"
-               placeholder="Ability name..." />
-        <textarea name="system.oncePerturn.description"
-                  placeholder="Description...">{{system.oncePerturn.description}}</textarea>
-      </div>
-    </div>
+    {{!-- Once per Round actions: an ArrayField, edited one indexed entry at a
+    time (writing `.name` on the array itself wiped the list, S0-06). --}}
+    {{> "systems/storyform/templates/items/parts/origins/origin-actions.hbs" alwaysEdit=true}}
 
     {{!-- Hero Dice Abilities --}}
     <div class="form-group">
@@ -76,24 +60,19 @@
         {{#each system.heroDiceAbilities as |ability i|}}
         <div class="array-row named-block">
           <div class="named-block-header">
-            <input type="text"
-                   name="system.heroDiceAbilities.{{i}}.name"
-                   value="{{ability.name}}"
-                   placeholder="Ability name..." />
+            <input type="text" name="system.heroDiceAbilities.{{i}}.name" value="{{ability.name}}"
+              placeholder="Ability name..." />
             <label class="inline-label">Cost</label>
-            <input type="number"
-                   name="system.heroDiceAbilities.{{i}}.cost"
-                   value="{{ability.cost}}" min="1" />
-            <a class="array-delete hda-delete"
-               data-index="{{i}}" title="Remove">
+            <input type="number" name="system.heroDiceAbilities.{{i}}.cost" value="{{ability.cost}}" min="1" />
+            <a class="array-delete hda-delete" data-index="{{i}}" title="Remove" data-action="deleteHDA">
               <i class="fas fa-trash"></i>
             </a>
           </div>
           <textarea name="system.heroDiceAbilities.{{i}}.description"
-                    placeholder="Description...">{{ability.description}}</textarea>
+            placeholder="Description...">{{ability.description}}</textarea>
         </div>
         {{/each}}
-        <button type="button" class="hda-add array-add">
+        <button type="button" class="hda-add array-add" data-action="addHDA">
           <i class="fas fa-plus"></i> Add Hero Dice Ability
         </button>
       </div>
@@ -102,11 +81,20 @@
     {{!-- Description --}}
     <div class="form-group">
       <label>Description</label>
-      {{editor system.description
-               target="system.description"
-               button=true owner=owner editable=editable}}
+      <div class="prosemirror-wrapper">
+        {{#if @root.editable}}
+        {{!-- Remove the inner div; let prose-mirror use the value attribute --}}
+        <prose-mirror name="system.description" value="{{system.description}}" toggled="true" collaborative="false">
+          {{{enrichedDescription}}}
+        </prose-mirror>
+        {{else}}
+        <div class="enriched-content editor-content">
+          {{{enrichedDescription}}}
+        </div>
+        {{/if}}
+      </div>
     </div>
 
   </section>
 
-</form>
+</div>

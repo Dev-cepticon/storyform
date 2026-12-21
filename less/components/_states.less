@@ -1,0 +1,26 @@
+
+// main: ../storyform.less
+
+.storyform.sheet {
+    // View-mode lock: hides edit-only elements and makes fields inert.
+    // Opt-in only: it applies when a sheet explicitly adds `sf-view-mode`.
+    // It used to match `:not(.is-editable)`, a class nothing ever sets, so it
+    // locked every field on the legacy item sheets, whose template root div
+    // repeats `storyform sheet` (S0-19). No sheet sets `sf-view-mode` yet;
+    // E40 adds it with the edit/view toggle.
+    &.sf-view-mode {
+        .edit-only { display: none !important; }
+        
+        input, textarea, select {
+            border-color: transparent !important;
+            background: transparent !important;
+            pointer-events: none;
+        }
+    }
+
+    // View-mode specific styling
+    .view-mode-accent {
+        border-left: 3px solid @color-brand-accent;
+        padding-left: @space-unit;
+    }
+}

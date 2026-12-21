@@ -1,82 +1,88 @@
-const { ItemSheetV2 } = foundry.applications.sheets;
-const { HandlebarsApplicationMixin } = foundry.applications.api;
+import StoryformItemBaseSheet from "./item-base-sheet.mjs";
+import { log } from "../utility/utility.mjs";
 
-export default class StoryformRaceSheet
-  extends HandlebarsApplicationMixin(ItemSheetV2) {
+/**
+ * The Sheet class for the 'Race' item type.
+ * Inherits all global logic from StoryformItemBaseSheet.
+ * @extends {StoryformItemBaseSheet}
+ */
+export default class StoryformRaceSheet extends StoryformItemBaseSheet {
 
+  /** @override */
   static DEFAULT_OPTIONS = {
     classes: ["storyform", "sheet", "item", "race"],
-    position: { width: 500, height: 580 },
-    actions: {
-      addAbilityMod:    StoryformRaceSheet._onAddAbilityMod,
-      deleteAbilityMod: StoryformRaceSheet._onDeleteAbilityMod,
-      addSkillMod:      StoryformRaceSheet._onAddSkillMod,
-      deleteSkillMod:   StoryformRaceSheet._onDeleteSkillMod
-    }
+    // Pointers for the Master Shell to render the correct content
+    mainTemplate: "systems/storyform/templates/items/race-main.hbs",
+    sidebarTemplate: "systems/storyform/templates/items/parts/config/race-config.hbs",
+    position: {
+            width: 580,
+            height: 686
+        }
   };
 
+  /** @override */
   static PARTS = {
+    // We only need one PART: the master shell. 
+    // The shell handles the header, tabs, and sidebar internally.
     form: {
-      template: "systems/storyform/templates/items/race-sheet.hbs",
-      scrollable: [""]
+      template: "systems/storyform/templates/items/item-shell.hbs",
+      scrollable: [".item-main-content", ".item-config-sidebar"]
     }
   };
 
+  /* -------------------------------------------- */
+  /* Context Preparation                          */
+  /* -------------------------------------------- */
+
+  /** @override */
   async _prepareContext(options) {
-    const context  = await super._prepareContext(options);
-    context.item   = this.item;
+
+    log(`Preparing context for Race: ${this.item.name}`);
+    // 1. Get base context (item, system, config, etc.)
+    const context = await super._prepareContext(options);
+    context.sheetStyle = `--sheet-banner: url('${this.item?.img || '../storyform/assets/concept/items/itemtop.webp'}')`;
+
+    // Explicitly define the behavior for toggles
+    // 'optional' means the user CAN toggle it. 
+    // If a key is not in 'optional', it is considered mandatory/hidden from config.
+    context.optional = {
+      abilities: false, // Mandatory for Races
+      skills: true,
+      oncePerTurn: true,
+      heroDiceAbilities: true
+    }
+
+    context.item = this.item;
     context.system = this.item.system;
-    context.abilityChoices = [
-      { key: "str", label: game.i18n.localize("STORYFORM.AbilityStr") },
-      { key: "dex", label: game.i18n.localize("STORYFORM.AbilityDex") },
-      { key: "int", label: game.i18n.localize("STORYFORM.AbilityInt") },
-      { key: "cha", label: game.i18n.localize("STORYFORM.AbilityCha") }
-    ];
-    context.skillChoices = this._getSkillChoices();
+
+    // 2. Add Race-specific data for dropdowns
+    context.abilityChoices = CONFIG.STORYFORM.abilities;
+    context.skillChoices = CONFIG.STORYFORM.skills;
+
+    context.sizeChoices = CONFIG.STORYFORM.sizes;
+    console.log("context.sizeChoices", context.sizeChoices);
+  
+    const activeTab = this.tabGroups.primary || "description";
+
+    // 2. Build the tabs object for Handlebars
+    context.tabs = {
+      primary: {
+        active: activeTab,
+        [activeTab]: "active" // This allows {{tabs.primary.description}} to return "active"
+      }
+    };
+
+    context.mainTemplate = this.options.mainTemplate;
+    context.sidebarTemplate = this.options.sidebarTemplate;
+
+
+    log("Enriching description HTML...");
+    context.enrichedDescription = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+      this.item.system.description,
+      { async: true }
+    );
+    log("Context preparation complete", context);
     return context;
   }
 
-  _getSkillChoices() {
-    const skills = [
-      ["brawling",   "SkillBrawling"],   ["climb",      "SkillClimb"],
-      ["intimidate", "SkillIntimidate"], ["athletics",  "SkillAthletics"],
-      ["melee",      "SkillMelee"],      ["shooting",   "SkillShooting"],
-      ["piloting",   "SkillPiloting"],   ["stealth",    "SkillStealth"],
-      ["firstAid",   "SkillFirstAid"],   ["repair",     "SkillRepair"],
-      ["techArcana", "SkillTechArcana"], ["perception", "SkillPerception"],
-      ["charm",      "SkillCharm"],      ["deception",  "SkillDeception"],
-      ["gatherInfo", "SkillGatherInfo"], ["haggle",     "SkillHaggle"]
-    ];
-    return skills.map(([key, loc]) => ({
-      key, label: game.i18n.localize(`STORYFORM.${loc}`)
-    }));
-  }
-
-  // ── Actions ───────────────────────────────────────────────
-
-  static async _onAddAbilityMod(event, target) {
-    const mods = foundry.utils.deepClone(this.item.system.abilityModifiers);
-    mods.push({ ability: "str", modifier: -1 });
-    await this.item.update({ "system.abilityModifiers": mods });
-  }
-
-  static async _onDeleteAbilityMod(event, target) {
-    const index = Number(target.dataset.index);
-    const mods  = foundry.utils.deepClone(this.item.system.abilityModifiers);
-    mods.splice(index, 1);
-    await this.item.update({ "system.abilityModifiers": mods });
-  }
-
-  static async _onAddSkillMod(event, target) {
-    const mods = foundry.utils.deepClone(this.item.system.skillModifiers);
-    mods.push({ skill: "brawling", modifier: -1 });
-    await this.item.update({ "system.skillModifiers": mods });
-  }
-
-  static async _onDeleteSkillMod(event, target) {
-    const index = Number(target.dataset.index);
-    const mods  = foundry.utils.deepClone(this.item.system.skillModifiers);
-    mods.splice(index, 1);
-    await this.item.update({ "system.skillModifiers": mods });
-  }
 }

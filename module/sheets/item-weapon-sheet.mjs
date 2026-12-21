@@ -6,9 +6,13 @@ export default class StoryformWeaponSheet
 
   static DEFAULT_OPTIONS = {
     classes: ["storyform", "sheet", "item", "weapon"],
+    template: "systems/storyform/templates/items/weapon-sheet.hbs",
     position: { width: 480, height: 500 },
+    form: {
+      submitOnChange: true
+    },
     actions: {
-      addProperty:    StoryformWeaponSheet._onAddProperty,
+      addProperty: StoryformWeaponSheet._onAddProperty,
       deleteProperty: StoryformWeaponSheet._onDeleteProperty
     }
   };
@@ -21,17 +25,29 @@ export default class StoryformWeaponSheet
   };
 
   async _prepareContext(options) {
-    const context  = await super._prepareContext(options);
-    context.item   = this.item;
+    const context = await super._prepareContext(options);
+    context.item = this.item;
     context.system = this.item.system;
+    context.editable = this.isEditable;
+    context.enrichedDescription = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+      this.item.system.description ?? "",
+      {
+        secrets: this.item.isOwner,
+        rollData: this.item.getRollData(),
+        async: true
+      }
+    );
     return context;
   }
 
   // ── Actions ───────────────────────────────────────────────
 
   static async _onAddProperty(event, target) {
+
     const props = foundry.utils.deepClone(this.item.system.properties);
-    props.push("");
+
+    props.push({name: "", description: ""});
+
     await this.item.update({ "system.properties": props });
   }
 

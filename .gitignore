@@ -1,0 +1,35 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Foundry specific
+node_modules/
+package-lock.json
+*.log
+
+rules/
+planning/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+foundry-config.json
+fvtt.config.*
+desktop.ini
+ehthumbs.db
+*.swp
+*~
+
+# Build output
+dist/
+packs/*/
+!packs/_source/
+coverage/
+*.lock
+.npm/

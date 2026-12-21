@@ -1,3 +1,5 @@
+import { log } from "../utility/utility.mjs";
+
 const { ItemSheetV2 } = foundry.applications.sheets;
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -6,9 +8,13 @@ export default class StoryformArmorSheet
 
   static DEFAULT_OPTIONS = {
     classes: ["storyform", "sheet", "item", "armor"],
+    template: "systems/storyform/templates/items/armor-sheet.hbs",
     position: { width: 480, height: 460 },
+    form: {
+      submitOnChange: true
+    },
     actions: {
-      addProperty:    StoryformArmorSheet._onAddProperty,
+      addProperty: StoryformArmorSheet._onAddProperty,
       deleteProperty: StoryformArmorSheet._onDeleteProperty
     }
   };
@@ -21,24 +27,54 @@ export default class StoryformArmorSheet
   };
 
   async _prepareContext(options) {
-    const context  = await super._prepareContext(options);
-    context.item   = this.item;
+
+    log(`Preparing context for armor item: ${this.item.name}`);
+
+    const context = await super._prepareContext(options);
+    context.item = this.item;
     context.system = this.item.system;
+
+    log("Enriching armor description HTML...");
+
+    context.enrichedDescription = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+      this.item.system.description ?? "",
+      {
+        secrets: this.item.isOwner,
+        rollData: this.item.getRollData(),
+        async: true
+      }
+    );
+
+    log(`Finished preparing context for ${this.item.name}`);
+
     return context;
   }
 
   // ── Actions ───────────────────────────────────────────────
 
   static async _onAddProperty(event, target) {
+
+    log(`UI Action: Adding property to ${this.item.name}`);
+
     const props = foundry.utils.deepClone(this.item.system.properties);
-    props.push("");
+    props.push({ name: "", description: "" });
+
+    log(`Updating item properties. New count: ${props.length}`);
+
     await this.item.update({ "system.properties": props });
   }
 
   static async _onDeleteProperty(event, target) {
+
     const index = Number(target.dataset.index);
     const props = foundry.utils.deepClone(this.item.system.properties);
+
+    log(`UI Action: Deleting property at index ${index} from ${this.item.name}`);
+
     props.splice(index, 1);
+
+    log(`Updating item properties. New count: ${props.length}`);
+
     await this.item.update({ "system.properties": props });
   }
 }

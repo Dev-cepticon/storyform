@@ -1,0 +1,47 @@
+// main: ../storyform.less
+
+.storyform.sheet.actor {
+    // Specific Grid for the "Details" tab
+    .abilities-skills {
+        display: grid;
+        grid-template-columns: 1fr 1fr; // Two-column layout
+        gap: @space-layout;
+
+        @media (max-width: 600px) {
+            grid-template-columns: 1fr; // Stack on small windows
+        }
+    }
+
+    // Character specific stat bar overrides
+    .core-stats {
+        background: @color-surface-panel;
+        padding: @space-unit;
+        border-radius: @border-radius-md;
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: @space-unit;
+    }
+
+    // Character header portrait (moved from an inline style, S0-10/S0-19)
+    .actor-portrait {
+        width: @size-actor-portrait;
+        height: @size-actor-portrait;
+        object-fit: contain;
+    }
+
+    // Gear tab rows: the item image had no size rule and rendered full-size (S0-19)
+    .item-list .item {
+        display: flex;
+        align-items: center;
+        gap: @space-unit;
+
+        .item-img {
+            flex: 0 0 @size-list-img;
+            width: @size-list-img;
+            height: @size-list-img;
+            object-fit: contain;
+        }
+
+        .item-name { flex: 1; }
+    }
+}

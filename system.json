@@ -2,15 +2,16 @@
   "id": "storyform",
   "title": "Storyform",
   "description": "A setting-agnostic storytelling RPG driven by imagination and d20 rolls.",
-  "version": "0.1.0",
+  "version": "0.2.6",
   "authors": [
     {
-      "name": "Your Name Here"
+      "name": "Dev-cepticon"
     }
   ],
+  "license": "LICENSE",
   "compatibility": {
     "minimum": "13",
-    "verified": "13"
+    "verified": "13.351"
   },
   "esmodules": ["storyform.mjs"],
   "styles": ["storyform.css"],

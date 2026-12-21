@@ -1,3 +1,5 @@
+import { log } from "../utility/utility.mjs";
+
 const { ItemSheetV2 } = foundry.applications.sheets;
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -6,12 +8,21 @@ export default class StoryformBackgroundSheet
 
   static DEFAULT_OPTIONS = {
     classes: ["storyform", "sheet", "item", "background"],
+    window: {
+      resizable: true
+    },
     position: { width: 480, height: 540 },
+    form: {
+      submitOnChange: true,
+      closeOnSubmit: false
+    },
     actions: {
-      addSkillBonus:    StoryformBackgroundSheet._onAddSkillBonus,
-      deleteSkillBonus: StoryformBackgroundSheet._onDeleteSkillBonus,
-      addHDA:           StoryformBackgroundSheet._onAddHDA,
-      deleteHDA:        StoryformBackgroundSheet._onDeleteHDA
+      addSkillMod: StoryformBackgroundSheet._onAddSkillMod,
+      deleteSkillMod: StoryformBackgroundSheet._onDeleteSkillMod,
+      addHDA: StoryformBackgroundSheet._onAddHDA,
+      deleteHDA: StoryformBackgroundSheet._onDeleteHDA,
+      addAction: StoryformBackgroundSheet._onAddAction,
+      deleteAction: StoryformBackgroundSheet._onDeleteAction
     }
   };
 
@@ -23,60 +34,114 @@ export default class StoryformBackgroundSheet
   };
 
   async _prepareContext(options) {
-    const context  = await super._prepareContext(options);
-    context.item   = this.item;
+
+    log(`Preparing context for background item: ${this.item.name}`);
+
+    const context = await super._prepareContext(options);
+
+    // Provide direct access to the Item and its DataModel (system)
+    context.item = this.item;
     context.system = this.item.system;
-    context.skillChoices = this._getSkillChoices();
+
+    // Prepare selection choices for the UI
+    context.skillChoices = CONFIG.STORYFORM.skills;
+
+    // Enrich HTML for the description field (ProseMirror)
+    log("Enriching description HTML...");
+    context.enrichedDescription = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+      this.item.system.description,
+      { async: true }
+    );
+
+    log(`Finished preparing context for ${this.item.name}`);
+
     return context;
   }
 
-  _getSkillChoices() {
-    const skills = [
-      ["brawling",   "SkillBrawling"],   ["climb",      "SkillClimb"],
-      ["intimidate", "SkillIntimidate"], ["athletics",  "SkillAthletics"],
-      ["melee",      "SkillMelee"],      ["shooting",   "SkillShooting"],
-      ["piloting",   "SkillPiloting"],   ["stealth",    "SkillStealth"],
-      ["firstAid",   "SkillFirstAid"],   ["repair",     "SkillRepair"],
-      ["techArcana", "SkillTechArcana"], ["perception", "SkillPerception"],
-      ["charm",      "SkillCharm"],      ["deception",  "SkillDeception"],
-      ["gatherInfo", "SkillGatherInfo"], ["haggle",     "SkillHaggle"]
-    ];
-    return skills.map(([key, loc]) => ({
-      key, label: game.i18n.localize(`STORYFORM.${loc}`)
-    }));
-  }
 
   // ── Actions ───────────────────────────────────────────────
-  // Note: oncePerturn fields save automatically through V2's
-  // form binding — no handler needed for those fields.
 
-  static async _onAddSkillBonus(event, target) {
-    const bonuses = foundry.utils.deepClone(this.item.system.skillBonuses);
-    bonuses.push({ skill: "brawling", modifier: -1, type: "related" });
-    await this.item.update({ "system.skillBonuses": bonuses });
+  /**
+   * Add an empty Once per Round action to `system.oncePerturn`.
+   * The field is an ArrayField, so the whole array is cloned and written back.
+   * TODO(E40): move to the shared item base sheet with a generic array action.
+   * @this {StoryformBackgroundSheet}
+   * @param {PointerEvent} event   The originating click event.
+   * @param {HTMLElement} target   The clicked [data-action] element.
+   */
+  static async _onAddAction(event, target) {
+    const actions = foundry.utils.deepClone(this.item.system.oncePerturn);
+    actions.push({ name: "", cost: 0, description: "" });
+    await this.item.update({ "system.oncePerturn": actions });
   }
 
-  static async _onDeleteSkillBonus(event, target) {
-    const index   = Number(target.dataset.index);
-    const bonuses = foundry.utils.deepClone(this.item.system.skillBonuses);
-    bonuses.splice(index, 1);
-    await this.item.update({ "system.skillBonuses": bonuses });
+  /**
+   * Remove the Once per Round action at `data-index` from `system.oncePerturn`.
+   * @this {StoryformBackgroundSheet}
+   * @param {PointerEvent} event   The originating click event.
+   * @param {HTMLElement} target   The clicked [data-action] element (carries data-index).
+   */
+  static async _onDeleteAction(event, target) {
+    const index = Number(target.dataset.index);
+    // splice(NaN, 1) would delete entry 0, so ignore a missing index.
+    if (!Number.isInteger(index)) return;
+    const actions = foundry.utils.deepClone(this.item.system.oncePerturn);
+    actions.splice(index, 1);
+    await this.item.update({ "system.oncePerturn": actions });
+  }
+
+  static async _onAddSkillMod(event, target) {
+
+    log(`UI Action: Adding skill bonus to ${this.item.name}`);
+
+    const mods = foundry.utils.deepClone(this.item.system.skillModifiers);
+    mods.push({ skill: "brawling", modifier: -1, type: "related" });
+
+    log(`Updating skill bonuses. New count: ${mods.length}`);
+
+    await this.item.update({ "system.skillModifiers": mods });
+  }
+
+  static async _onDeleteSkillMod(event, target) {
+
+    const index = Number(target.dataset.index);
+    const mods = foundry.utils.deepClone(this.item.system.skillModifiers);
+
+    log(`UI Action: Deleting skill bonus at index ${index} from ${this.item.name}`);
+
+    mods.splice(index, 1);
+
+    log(`Updating skill modifiers. New count: ${mods.length}`);
+
+    await this.item.update({ "system.skillModifiers": mods });
   }
 
   static async _onAddHDA(event, target) {
+
+    log(`UI Action: Adding Hero Dice Ability (HDA) to ${this.item.name}`);
+
     const abilities = foundry.utils.deepClone(
       this.item.system.heroDiceAbilities
     );
     abilities.push({ name: "", cost: 1, description: "" });
+
+    log(`Updating Hero Dice Abilities. New count: ${abilities.length}`);
+
     await this.item.update({ "system.heroDiceAbilities": abilities });
   }
 
   static async _onDeleteHDA(event, target) {
-    const index     = Number(target.dataset.index);
+    const index = Number(target.dataset.index);
     const abilities = foundry.utils.deepClone(
       this.item.system.heroDiceAbilities
     );
+
+    log(`UI Action: Deleting Hero Dice Ability (HDA) at index ${index} from ${this.item.name}`);
+
     abilities.splice(index, 1);
+
+    log(`Updating Hero Dice Abilities. New count: ${abilities.length}`);
+
     await this.item.update({ "system.heroDiceAbilities": abilities });
   }
 }
