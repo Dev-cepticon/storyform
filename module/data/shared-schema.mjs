@@ -139,7 +139,8 @@ export function buildOriginSchema() {
 
     abilityModifiers: abilityModifierPart(),
     skillModifiers: skillModifierPart(),
-    oncePerturn: actionPart(),
+    // Once-per-round abilities (R-09). Stored as `oncePerturn` before schema version 1 (S1-06).
+    oncePerRound: actionPart(),
     heroDiceAbilities: heroDicePart()
   };
 }

@@ -1,0 +1,246 @@
+/**
+ * World migration runner (S1-06, E07). Runs once per data version, on `ready`, for the active GM
+ * only. Plans with the pure planner (plan.mjs) over the raw stored data and writes the updates.
+ * Read-time safety for documents the runner can't reach (locked compendia, imports) comes from
+ * each data model's `static migrateData()`.
+ */
+import { SYSTEM_ID } from "../constants.mjs";
+import { SETTINGS } from "../settings.mjs";
+import { log } from "../utility/utility.mjs";
+import { CURRENT_SCHEMA_VERSION, pendingSteps, planWorldStep } from "./plan.mjs";
+
+/**
+ * Update options for every migration write.
+ * `diff: false` sends the `-=` deletion even though the document's in-memory source no longer has
+ * the legacy key (`migrateData()` already removed it when the document loaded).
+ */
+const WRITE_OPTIONS = Object.freeze({ diff: false, render: false, storyformMigration: true });
+
+/** Document types whose compendia can hold Storyform items. */
+const PACK_TYPES = Object.freeze(["Item", "Actor"]);
+
+/**
+ * Run pending migrations if this world needs them. Call from the `ready` hook.
+ * Only the active GM runs it, so two GMs logging in can't migrate twice.
+ * @returns {Promise<void>}
+ */
+export async function migrateWorldIfNeeded() {
+  if (!game.users.activeGM?.isSelf) return;
+  const storedVersion = game.settings.get(SYSTEM_ID, SETTINGS.schemaVersion);
+  if (storedVersion === CURRENT_SCHEMA_VERSION) return;
+  if (storedVersion > CURRENT_SCHEMA_VERSION) {
+    ui.notifications.warn(
+      game.i18n.format("STORYFORM.Migration.NewerWorld", {
+        stored: storedVersion,
+        current: CURRENT_SCHEMA_VERSION
+      }),
+      { permanent: true }
+    );
+    return;
+  }
+  await migrateWorld(storedVersion);
+}
+
+/**
+ * Migrate world documents, unlocked compendia and unlinked tokens from `fromVersion` to the
+ * current schema version, then record the new version. Safe to run again: steps are idempotent,
+ * so a second run reports no changes. Exposed as `game.storyform.migrateWorld()` for re-runs
+ * (e.g. after unlocking a compendium).
+ * @param {number} [fromVersion=0]  Version to migrate from; 0 re-checks every step.
+ * @returns {Promise<object>} The counts reported to the GM.
+ */
+export async function migrateWorld(fromVersion = 0) {
+  if (!game.user.isGM) throw new Error("Storyform | Only a GM can migrate world data.");
+  ui.notifications.info(
+    game.i18n.format("STORYFORM.Migration.Start", { version: CURRENT_SCHEMA_VERSION })
+  );
+
+  const counts = {
+    items: 0,
+    actors: 0,
+    tokens: 0,
+    packs: 0,
+    entries: 0,
+    lockedPacks: 0,
+    failures: 0
+  };
+  counts.lockedPacks = game.packs.filter(
+    (pack) => PACK_TYPES.includes(pack.documentName) && pack.locked
+  ).length;
+  for (const step of pendingSteps(fromVersion)) {
+    log(`Migration step ${step.version} (${step.id}) starting`);
+    await migrateWorldDocuments(step, counts);
+    await migrateCompendia(step, counts);
+  }
+
+  reportResult(counts);
+  if (counts.failures === 0) {
+    await game.settings.set(SYSTEM_ID, SETTINGS.schemaVersion, CURRENT_SCHEMA_VERSION);
+  }
+  return counts;
+}
+
+/**
+ * Run one write and count a failure instead of stopping the migration.
+ * @param {string} label         What is being written, for the console.
+ * @param {Function} write       Async function performing the write.
+ * @param {object} counts
+ * @returns {Promise<boolean>}   Whether the write succeeded.
+ */
+async function tryWrite(label, write, counts) {
+  try {
+    await write();
+    return true;
+  } catch (error) {
+    counts.failures += 1;
+    console.error(`Storyform | Migration failed for ${label}`, error);
+    return false;
+  }
+}
+
+/**
+ * Migrate world Items, world Actors' items and unlinked tokens' delta items.
+ * Plans from `game.data`, the raw stored sources, because loaded documents have already been
+ * through `migrateData()` and no longer show the legacy key.
+ * @param {object} step
+ * @param {object} counts  Mutated.
+ */
+async function migrateWorldDocuments(step, counts) {
+  const plan = planWorldStep(step, game.data);
+
+  if (plan.items.length > 0) {
+    const ok = await tryWrite(
+      "world items",
+      () => Item.implementation.updateDocuments(plan.items, WRITE_OPTIONS),
+      counts
+    );
+    if (ok) {
+      counts.items += plan.items.length;
+      counts.entries += plan.itemEntries;
+    }
+  }
+
+  for (const { actorId, updates, entries } of plan.actors) {
+    const actor = game.actors.get(actorId);
+    if (!actor) continue;
+    const ok = await tryWrite(
+      `actor ${actor.name} (${actorId})`,
+      () => actor.updateEmbeddedDocuments("Item", updates, WRITE_OPTIONS),
+      counts
+    );
+    if (ok) {
+      counts.actors += 1;
+      counts.entries += entries;
+    }
+  }
+
+  for (const { sceneId, tokenId, updates, entries } of plan.tokens) {
+    const token = game.scenes.get(sceneId)?.tokens.get(tokenId);
+    if (!token?.delta) continue;
+    const ok = await tryWrite(
+      `token ${token.name} (${sceneId}.${tokenId})`,
+      () => token.delta.updateEmbeddedDocuments("Item", updates, WRITE_OPTIONS),
+      counts
+    );
+    if (ok) {
+      counts.tokens += 1;
+      counts.entries += entries;
+    }
+  }
+}
+
+/**
+ * Migrate unlocked Item and Actor compendia. Locked ones are skipped (counted once in
+ * `migrateWorld`); their documents still read correctly through `migrateData()`.
+ * Plans from the compendium index, which holds the stored fields as they are in the database.
+ * @param {object} step
+ * @param {object} counts  Mutated.
+ */
+async function migrateCompendia(step, counts) {
+  for (const pack of game.packs) {
+    if (!PACK_TYPES.includes(pack.documentName) || pack.locked) continue;
+    const changed =
+      pack.documentName === "Item"
+        ? await migrateItemPack(step, pack, counts)
+        : await migrateActorPack(step, pack, counts);
+    if (changed) counts.packs += 1;
+  }
+}
+
+/**
+ * @param {object} step
+ * @param {CompendiumCollection} pack
+ * @param {object} counts
+ * @returns {Promise<boolean>} Whether anything in the pack was changed.
+ */
+async function migrateItemPack(step, pack, counts) {
+  const index = await pack.getIndex({ fields: ["system"] });
+  const plan = planWorldStep(step, { items: [...index] });
+  if (plan.items.length === 0) return false;
+  const ok = await tryWrite(
+    `compendium ${pack.collection}`,
+    () =>
+      Item.implementation.updateDocuments(plan.items, { ...WRITE_OPTIONS, pack: pack.collection }),
+    counts
+  );
+  if (ok) counts.entries += plan.itemEntries;
+  return ok;
+}
+
+/**
+ * @param {object} step
+ * @param {CompendiumCollection} pack
+ * @param {object} counts
+ * @returns {Promise<boolean>} Whether anything in the pack was changed.
+ */
+async function migrateActorPack(step, pack, counts) {
+  const index = await pack.getIndex({ fields: ["items"] });
+  const plan = planWorldStep(step, { actors: [...index] });
+  let changed = false;
+  for (const { actorId, updates, entries } of plan.actors) {
+    const actor = await pack.getDocument(actorId);
+    if (!actor) continue;
+    const ok = await tryWrite(
+      `compendium actor ${pack.collection}.${actorId}`,
+      () => actor.updateEmbeddedDocuments("Item", updates, WRITE_OPTIONS),
+      counts
+    );
+    if (ok) {
+      changed = true;
+      counts.entries += entries;
+    }
+  }
+  return changed;
+}
+
+/**
+ * Tell the GM what happened.
+ * @param {object} counts
+ */
+function reportResult(counts) {
+  const version = CURRENT_SCHEMA_VERSION;
+  const changed = counts.items + counts.actors + counts.tokens + counts.packs;
+  if (changed === 0 && counts.failures === 0) {
+    ui.notifications.info(game.i18n.format("STORYFORM.Migration.NothingToDo", { version }));
+  } else if (changed > 0) {
+    ui.notifications.info(
+      game.i18n.format("STORYFORM.Migration.Complete", { version, ...counts }),
+      {
+        permanent: true
+      }
+    );
+  }
+  if (counts.lockedPacks > 0) {
+    ui.notifications.warn(
+      game.i18n.format("STORYFORM.Migration.LockedPacks", { count: counts.lockedPacks })
+    );
+  }
+  if (counts.failures > 0) {
+    ui.notifications.error(
+      game.i18n.format("STORYFORM.Migration.Failed", { count: counts.failures }),
+      {
+        permanent: true
+      }
+    );
+  }
+}

@@ -94,14 +94,14 @@ export default class StoryformItemBaseSheet extends HandlebarsApplicationMixin(I
     static async _onAddAction(event, target) {
         // 'this' in an action handler is the Sheet instance
 
-        return this._updateArray("system.oncePerturn", arr =>
+        return this._updateArray("system.oncePerRound", arr =>
             arr.push({ name: "New Ability", description: "" }));
     }
 
     static async _onDeleteAction(event, target) {
         console.log("DELETEING");
         const index = Number(target.dataset.index);
-        return this._updateArray("system.oncePerturn", arr => arr.splice(index, 1));
+        return this._updateArray("system.oncePerRound", arr => arr.splice(index, 1));
     }
 
     static async _onAddHDA(event, target) {

@@ -1,6 +1,6 @@
 {{!--
 Once-per-round actions list for origin items (race, class, background).
-Edits the `system.oncePerturn` ArrayField one indexed entry at a time.
+Edits the `system.oncePerRound` ArrayField one indexed entry at a time.
 
 Hash params:
   alwaysEdit  true on sheets that have no edit-mode toggle (class,
@@ -15,13 +15,13 @@ Actions used: addAction, deleteAction (data-index). Each sheet registers its own
 
   {{#if (or alwaysEdit system.config.editMode)}}
   <div class="array-list">
-    {{#each system.oncePerturn as |action i|}}
+    {{#each system.oncePerRound as |action i|}}
     <div class="sf-card">
       <div class=" sf-card-header">
         {{!-- `cost` isn't edited here (nothing uses it yet), but the whole array
         is submitted, so send it back unchanged instead of resetting it to 0. --}}
-        <input type="hidden" name="system.oncePerturn.{{i}}.cost" value="{{action.cost}}" data-dtype="Number" />
-        <input type="text" name="system.oncePerturn.{{i}}.name" value="{{action.name}}"
+        <input type="hidden" name="system.oncePerRound.{{i}}.cost" value="{{action.cost}}" data-dtype="Number" />
+        <input type="text" name="system.oncePerRound.{{i}}.name" value="{{action.name}}"
           placeholder="{{localize "STORYFORM.Origin.ActionNamePlaceholder"}}"
           aria-label="{{localize "STORYFORM.Origin.ActionNamePlaceholder"}}" />
         <button type="button" class="array-delete" data-action="deleteAction" data-index="{{i}}"
@@ -29,7 +29,7 @@ Actions used: addAction, deleteAction (data-index). Each sheet registers its own
           <i class="fas fa-trash" aria-hidden="true"></i>
         </button>
       </div>
-      <textarea name="system.oncePerturn.{{i}}.description"
+      <textarea name="system.oncePerRound.{{i}}.description"
         placeholder="{{localize "STORYFORM.Origin.ActionDescriptionPlaceholder"}}"
         aria-label="{{localize "STORYFORM.Origin.ActionDescriptionPlaceholder"}}">{{action.description}}</textarea>
     </div>
@@ -41,7 +41,7 @@ Actions used: addAction, deleteAction (data-index). Each sheet registers its own
   {{else}}
   {{!-- VIEW MODE --}}
   <div class="array-list view-mode">
-    {{#each system.oncePerturn as |action|}}
+    {{#each system.oncePerRound as |action|}}
     <div class="sf-card">
       <div class=" sf-card-header">
         <span class="action-name">{{action.name}}</span>

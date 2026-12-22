@@ -1,0 +1,111 @@
+{
+  "_comment": "Minimal hand-made 0.2.5 world sources for the S1-06 migration tests. Placeholder names and text only (D-22). Shape follows game.data: items, actors (with embedded items), scenes (with tokens and deltas).",
+  "items": [
+    {
+      "_id": "wClass000000001",
+      "name": "QA Class",
+      "type": "class",
+      "system": {
+        "role": "Placeholder",
+        "oncePerturn": [
+          { "name": "QA Once A", "cost": 0, "description": "Placeholder." },
+          { "name": "QA Once B", "cost": 1, "description": "Placeholder." }
+        ],
+        "heroDiceAbilities": []
+      }
+    },
+    {
+      "_id": "wBackground0001",
+      "name": "QA Background",
+      "type": "background",
+      "system": { "roleplaying": "", "oncePerturn": [], "heroDiceAbilities": [] }
+    },
+    {
+      "_id": "wRace0000000001",
+      "name": "QA Race",
+      "type": "race",
+      "system": {
+        "size": "medium",
+        "oncePerturn": [{ "name": "QA Race Once", "cost": 0, "description": "Placeholder." }]
+      }
+    },
+    {
+      "_id": "wRaceNew0000001",
+      "name": "QA Race Already Migrated",
+      "type": "race",
+      "system": {
+        "size": "small",
+        "oncePerRound": [{ "name": "Kept", "cost": 0, "description": "" }]
+      }
+    },
+    {
+      "_id": "wWeapon00000001",
+      "name": "QA Weapon",
+      "type": "weapon",
+      "system": { "damage": "1d6", "oncePerturn": "not an origin, must be ignored" }
+    }
+  ],
+  "actors": [
+    {
+      "_id": "aCharacter00001",
+      "name": "QA Hero",
+      "type": "character",
+      "items": [
+        {
+          "_id": "eClass000000001",
+          "name": "QA Class",
+          "type": "class",
+          "system": { "oncePerturn": [{ "name": "QA Once A", "cost": 0, "description": "" }] }
+        },
+        {
+          "_id": "eWeapon00000001",
+          "name": "QA Weapon",
+          "type": "weapon",
+          "system": { "damage": "1d6" }
+        }
+      ]
+    },
+    { "_id": "aNpc00000000001", "name": "QA NPC", "type": "npc", "items": [] }
+  ],
+  "scenes": [
+    {
+      "_id": "sScene000000001",
+      "name": "QA Scene",
+      "tokens": [
+        {
+          "_id": "tUnlinked000001",
+          "name": "QA Unlinked",
+          "actorLink": false,
+          "delta": {
+            "items": [
+              {
+                "_id": "dBackground0001",
+                "name": "QA Background",
+                "type": "background",
+                "system": {
+                  "oncePerturn": [{ "name": "QA Delta Once", "cost": 0, "description": "" }]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "_id": "tLinked00000001",
+          "name": "QA Linked",
+          "actorLink": true,
+          "delta": {
+            "items": [
+              {
+                "_id": "dIgnored0000001",
+                "name": "Ignored",
+                "type": "class",
+                "system": { "oncePerturn": [] }
+              }
+            ]
+          }
+        },
+        { "_id": "tNoDelta0000001", "name": "QA No Delta", "actorLink": false, "delta": null }
+      ]
+    }
+  ]
+}

@@ -75,7 +75,6 @@
 
   "STORYFORM.AbilityModifiers":"Ability Modifiers",
   "STORYFORM.SkillModifiers":"Skill Modifiers",
-  "STORYFORM.OncePerturn":"Once-Per-Turn Action",
   "STORYFORM.HeroDiceAbilities":"Hero Dice Action",
 
 
@@ -90,12 +89,10 @@
   "STORYFORM.RacialTrait.HasRacialTrait": "Has Racial Trait",
   "STORYFORM.RaceAbilityModifiers": "Ability Modifiers",
   "STORYFORM.RaceSkillModifiers": "Skill Modifiers",
-  "STORYFORM.RaceOncePerturn": "Once Per Turn",
   "STORYFORM.RaceHeroDiceAbilities": "Hero Dice Abilities",
 
   "STORYFORM.BackgroundSkillModifier": "Skill Modifier",
   "STORYFORM.BackgroundHeroDiceAbilities": "Hero Dice Abilities",
-  "STORYFORM.BackgroundOncePerturn": "Once Per Turn",
 
   "STORYFORM.DerpEarnsHeroDie": "Earns Hero Die When Triggered",
   "STORYFORM.DerpHasBonus": "Grants Situational Bonus",
@@ -113,6 +110,12 @@
   "STORYFORM.Roll.InvalidDamageFormula": "{weapon} has an invalid damage formula \"{formula}\". Damage was not rolled.",
   "STORYFORM.Warning.SkillPointsExceeded": "{ability} skill points exceeded ({spent}/{limit}).",
   "STORYFORM.Settings.DebugLogging.Name": "Debug logging",
+  "STORYFORM.Migration.Start": "Storyform is updating this world's data to version {version}. Don't close or reload the world until it finishes.",
+  "STORYFORM.Migration.Complete": "Storyform updated this world's data to version {version}: {items} items, {actors} actors, {tokens} tokens and {packs} compendiums changed; {entries} once-per-round abilities moved.",
+  "STORYFORM.Migration.NothingToDo": "Storyform world data is at version {version}. Nothing needed changing.",
+  "STORYFORM.Migration.LockedPacks": "{count} locked compendium(s) were skipped. They still work. To update them, unlock them and run game.storyform.migrateWorld() as GM.",
+  "STORYFORM.Migration.Failed": "Storyform could not update {count} group(s) of documents. Details are in the console (F12). The update runs again the next time the world loads.",
+  "STORYFORM.Migration.NewerWorld": "This world's data (version {stored}) is newer than this Storyform system (version {current}). Update the system before playing.",
   "STORYFORM.Settings.DebugLogging.Hint": "Write Storyform troubleshooting messages to the browser console (F12). Takes effect immediately. Leave off during play.",
 
   "STORYFORM.HeroDiceSpend": "Spend Hero Dice",
