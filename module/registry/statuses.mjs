@@ -1,11 +1,12 @@
 /**
  * Status effect registry (schema contract v1, docs/SCHEMA.md §8): stable ids, expiry, how each
  * status clears, and its mechanical effects as abstract modifier targets. Plain frozen data,
- * no Foundry globals. The effects become ActiveEffect changes once the modifier pipeline
- * (E08a) defines its change keys; the token HUD list (CONFIG.statusEffects) is built from this
- * registry in E27. Mechanics are public data (D-23); no rules text (D-22).
+ * no Foundry globals. Each effect becomes an Active Effect change with key
+ * `changeKeyFor(target)` (module/rules/modifiers.mjs, E08a); the token HUD list
+ * (CONFIG.statusEffects) is built from this registry in E27. Mechanics are public data (D-23); no rules text (D-22).
  * Speed multipliers stack: two halving statuses give a quarter, rounded down once (R-45; E08a).
  */
+import { MODIFIER_TARGETS } from "../rules/modifiers.mjs";
 
 /**
  * When a status ends by itself.
@@ -37,25 +38,11 @@ export const CLEAR_METHODS = Object.freeze([
 ]);
 
 /**
- * Abstract modifier targets a status can change (docs/SCHEMA.md §8). E08a maps each to an
- * ActiveEffect change key on the derived `system.mod` tree.
+ * Modifier targets a status can change (docs/SCHEMA.md §8). The single source of truth, with each
+ * target's merge rule, is MODIFIER_TARGETS in the pure rules module (S1-07 review decision); this
+ * re-export keeps the registry's own API. `changeKeyFor(target)` gives the Active Effect key.
  */
-export const EFFECT_TARGETS = Object.freeze([
-  "dc.all", // every d20 check the target makes
-  "dc.physical", // checks using Strength or Dexterity and their skills
-  "dc.ranged", // ranged attacks and Shooting checks
-  "dc.attack", // attack rolls
-  "dc.strength", // Strength checks and Strength skills ("physical force")
-  "dc.againstTarget", // attacks made against the target
-  "speed.multiplier",
-  "speed.set",
-  "actions.delta",
-  "actions.set",
-  "reaction.lost",
-  "heroDice.blocked",
-  "damageDealt.multiplier",
-  "damageTaken.bonusFormula"
-]);
+export const EFFECT_TARGETS = Object.freeze(Object.keys(MODIFIER_TARGETS));
 
 /** How much of a status the system can apply by itself; the rest is left to the GM (D-18). */
 export const AUTOMATION_LEVELS = Object.freeze(["full", "partial", "chatOnly"]);

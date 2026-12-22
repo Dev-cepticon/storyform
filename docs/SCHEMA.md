@@ -392,6 +392,10 @@ These abstract targets are what statuses (and later perks and items) change. The
 | `damageDealt.multiplier`   | number       | Multiplies damage the actor deals with physical attacks (rounded down).                                                                    |
 | `damageTaken.bonusFormula` | dice formula | Extra damage added to successful attacks against the actor.                                                                                |
 
+The target list and merge rules are implemented as `MODIFIER_TARGETS` in `module/rules/modifiers.mjs` (the single source of truth; the registry re-exports its keys). Active Effect change keys are `system.mod.<target>` (see `docs/ACTIVE_EFFECTS.md`).
+
+**Planned (not in v1):** a `speed.delta` target (flat change in squares, adds) for effects such as Heavy or Cumbersome (−1 Speed). It applies **before** halving: Speed = floor((base + `speed.delta`) × `speed.multiplier`), unless `speed.set` wins. It arrives with E42 and is a minor contract change.
+
 When several sources change the same target: DC changes and `actions.delta` **add**. Multipliers **multiply** (R-45: halving effects stack; round down once at the end). `set` values take the **lowest**. Booleans are true if **any** source sets them. **One status applies at most once to a given check**, even if more than one of its targets matches that check.
 
 ---

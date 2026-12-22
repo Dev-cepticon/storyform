@@ -16,6 +16,7 @@ import {
   getPropertyDefinition
 } from "../../module/registry/index.mjs";
 import { ABILITY_KEYS, SKILL_KEYS } from "../../module/constants.mjs";
+import { MODIFIER_TARGETS } from "../../module/rules/modifiers.mjs";
 
 const CAMEL_CASE = /^[a-z][a-zA-Z]*$/;
 const english = JSON.parse(readFileSync(new URL("../../lang/en.json", import.meta.url), "utf8"));
@@ -127,4 +128,12 @@ test("no status changes both dc.physical and dc.ranged (ranged checks are physic
     const targets = entry.effects.map((effect) => effect.target);
     assert.ok(!(targets.includes("dc.physical") && targets.includes("dc.ranged")), entry.id);
   }
+});
+
+test("EFFECT_TARGETS is MODIFIER_TARGETS, and SCHEMA.md §8 lists the same targets", () => {
+  assert.deepEqual([...EFFECT_TARGETS], Object.keys(MODIFIER_TARGETS));
+  const schema = readFileSync(new URL("../../docs/SCHEMA.md", import.meta.url), "utf8");
+  const section = schema.slice(schema.indexOf("### Modifier targets"), schema.indexOf("## 9."));
+  const listed = [...section.matchAll(/^\| `([a-zA-Z]+\.[a-zA-Z]+)`/gm)].map((match) => match[1]);
+  assert.deepEqual(listed.sort(), Object.keys(MODIFIER_TARGETS).sort());
 });
