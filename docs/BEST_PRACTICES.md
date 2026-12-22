@@ -267,7 +267,7 @@ A story is done when **all** of these are true:
 1. Acceptance criteria are met and demonstrated, by its manual test script or automated tests.
 2. It works in Foundry v13 (build 351) with no console errors and debug logging off.
 3. Code follows this guide and has passed the review checklist above.
-4. Pure logic has unit tests; templates pass the static checks once they exist.
+4. Pure logic has unit tests; `npm run validate` (static checks: i18n, `data-action` handlers, `name="system.*"` fields, template paths, manifest) passes with 0 errors.
 5. Every user-visible string is in `lang/en.json`.
 6. Schema changes include a migration and a CHANGELOG line.
 7. Docs are updated where behavior changed: README, CHANGELOG, help text, rulings citations.
