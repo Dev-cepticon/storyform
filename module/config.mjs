@@ -17,6 +17,15 @@ import {
   WEAPON_CATEGORY_KEYS,
   RULES
 } from "./constants.mjs";
+import {
+  PROPERTY_GROUPS,
+  RARITY_BY_MIN_TIER,
+  WEAPON_PROPERTIES,
+  ARMOR_PROPERTIES,
+  PROPERTIES_BY_KEY,
+  STATUSES,
+  STATUSES_BY_ID
+} from "./registry/index.mjs";
 
 /** "firstAid" → "FirstAid", for building the existing flat i18n keys. */
 const pascal = (key) => key.charAt(0).toUpperCase() + key.slice(1);
@@ -46,7 +55,30 @@ export function registerSystemConfig() {
       key,
       label: `STORYFORM.Weapon.Category.${pascal(key)}`
     })),
-    rules: RULES
+    rules: RULES,
+    // Registry data (schema contract v1, docs/SCHEMA.md §7–8). Records are frozen; their
+    // `label` fields are i18n keys. CONFIG.statusEffects is built from `statuses` in E27.
+    properties: {
+      groups: PROPERTY_GROUPS.map(({ key, isFree }) => ({
+        key,
+        isFree,
+        label: `STORYFORM.PropertyGroup.${pascal(key)}`
+      })),
+      rarities: Object.entries(RARITY_BY_MIN_TIER).map(([minTier, key]) => ({
+        key,
+        minTier: Number(minTier),
+        label: `STORYFORM.Rarity.${pascal(key)}`
+      })),
+      weapon: WEAPON_PROPERTIES,
+      armor: ARMOR_PROPERTIES,
+      byKey: PROPERTIES_BY_KEY
+    },
+    statuses: STATUSES,
+    statusesById: STATUSES_BY_ID,
+    // Optional effect text filled by a content module at `setup` (docs/SCHEMA.md §7). The
+    // system ships none (D-22); readers fall back to the label.
+    propertyText: { weapon: {}, armor: {} },
+    statusText: {}
   };
 }
 
