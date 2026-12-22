@@ -1,0 +1,26 @@
+name: Feedback or idea
+description: A suggestion, a usability problem, or general feedback after a session.
+title: "[Feedback]: "
+labels: ["type:task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing! **This repository is public.** Don't paste text from the Storyform rulebook.
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+      description: What worked, what was confusing, what you'd like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Player or GM? What were you trying to do? Screenshots help.
+  - type: input
+    id: system-version
+    attributes:
+      label: Storyform version
+      placeholder: "0.2.6"

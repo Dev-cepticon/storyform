@@ -1,0 +1,34 @@
+name: Rules question
+description: The system does something that doesn't match how you read a rule, or a rule seems unclear.
+title: "[Rules]: "
+labels: ["needs:owner"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This repository is public, and the Storyform rules text is not.** Please don't paste or quote the rulebook.
+        Describe the rule in your own words, and mention the section name if it helps.
+  - type: textarea
+    id: situation
+    attributes:
+      label: The situation
+      description: What were you doing in the game?
+    validations:
+      required: true
+  - type: textarea
+    id: system-does
+    attributes:
+      label: What the system does
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you think the rule says (in your own words)
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: Storyform version
+      placeholder: "0.2.6"
