@@ -66,7 +66,7 @@ gh run list --limit 3
    - Tick **Require status checks to pass** → **Add checks** → type `Lint, build, validate, test` and pick it. Leave **Require a pull request** unticked.
    - Click **Create**.
 
-**From now on, releases fast-forward `main`.** With this ruleset, the `git merge --no-ff dev` we used for 0.2.6 would be rejected, because it creates a new commit CI hasn't checked. The next release goes: push `dev` → CI green → `git switch main` → `git merge --ff-only dev` → tag → `git push origin main vX.Y.Z`. `docs/RELEASING.md` step 4 has the details. Nothing to merge back afterwards.
+**From now on, releases fast-forward `main`.** With this ruleset, the `git merge --no-ff dev` we used for 0.2.6 would be rejected, because it creates a new commit CI hasn't checked. The next release goes: push `dev` → CI green on that exact commit → fast-forward `main` and tag **locally** → build and smoke-test the zip → only then `git push origin main vX.Y.Z`. `docs/RELEASING.md` steps 4–8 have the details. Nothing to merge back afterwards.
 
 | ✓   | Check                         | Expected                                                                                                                        |
 | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
