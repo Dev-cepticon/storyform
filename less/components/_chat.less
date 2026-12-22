@@ -1,0 +1,61 @@
+// main: ../storyform.less
+//
+// Roll and damage chat cards (built in module/rolls/skill-roll.mjs).
+// S1-12 contrast fix only: the card gets its own surface, so its text no
+// longer depends on the chat log's background. The full redesign is spec S4.
+// Theme: the card is an outermost `.storyform`, so it takes dark or light
+// tokens from the `.theme-*` ancestor (see _tokens.less).
+
+.storyform.roll-result,
+.storyform.damage-result {
+  background: var(--sf-surface-panel);
+  color: var(--sf-text-body);
+  border: var(--sf-border-thin) solid var(--sf-border-control);
+  border-radius: var(--sf-radius-md);
+  padding: var(--sf-space-2);
+
+  .roll-skill-name,
+  .damage-weapon,
+  .damage-value {
+    color: var(--sf-text-bright);
+    font-weight: bold;
+  }
+
+  .roll-dc,
+  .damage-formula,
+  .dr-note,
+  .attack-penalty {
+    color: var(--sf-text-muted);
+  }
+
+  .roll-header,
+  .damage-header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sf-space-2);
+  }
+}
+
+// The outcome keeps its words ("Success", "Critical Failure!"); colour is
+// only a second cue, never the only one.
+.storyform.roll-result {
+  &.success .roll-outcome {
+    color: var(--sf-success);
+  }
+  &.failure .roll-outcome {
+    color: var(--sf-danger);
+  }
+
+  .roll-outcome {
+    font-weight: bold;
+  }
+
+  .hero-dice-used {
+    color: var(--sf-text-accent);
+  }
+}
+
+.storyform.damage-result .crit-label {
+  color: var(--sf-text-accent);
+  font-weight: bold;
+}

@@ -38,6 +38,16 @@ How to add an entry:
   grey hint text, success/failure colours and control outlines meet
   accessibility contrast levels. (S1-11)
 
+### Fixed
+
+- Weapon sheet: the Category and Tier dropdowns have visible labels (no more
+  "— Tier"); the armor Tier label is translatable. (S1-12)
+- Labels on the weapon, armor, class, background and derp sheets are no
+  longer cut off at the left edge. (S1-12)
+- Roll and damage chat cards are readable in both themes; the outcome is
+  shown in words and colour. (S1-12)
+- The "Change image" tooltip on race sheets is translatable. (S1-12)
+
 - Labels for abilities, skills, sizes and NPC stances now follow the user's
   language at display time. Modules can add to these lists while Foundry
   starts up. (S1-04)

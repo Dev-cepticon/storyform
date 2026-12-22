@@ -17,6 +17,27 @@
         }
 
         .item-header-fields { flex: 1; }
+
+        // Labelled header controls side by side: "Category [▾]  Tier [▾]" (S1-12)
+        .item-subtitle {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--sf-space-3);
+        }
+    }
+
+    // `.window-content` has no padding, and the legacy header/body had none
+    // either, so labels touched the window edge and were clipped (S1-12).
+    .item-header,
+    .item-body {
+        padding: var(--sf-space-3);
+    }
+
+    // Let form labels wrap instead of being cut off at narrow widths (S1-12).
+    .form-group > label {
+        flex: 0 0 auto;
+        min-width: 8em;
+        white-space: normal;
     }
 
     // Unique Item Layout: Sidebar + Content

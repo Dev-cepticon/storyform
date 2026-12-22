@@ -436,6 +436,16 @@
   border-radius: 50%;
   box-shadow: 0 1px 3px var(--sf-shadow);
 }
+.storyform .sf-inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  white-space: nowrap;
+}
+.storyform .sf-inline-field > span {
+  color: var(--sf-text-muted);
+  font-size: var(--sf-font-size-sm);
+}
 .storyform.sheet.sf-view-mode .edit-only {
   display: none !important;
 }
@@ -449,6 +459,57 @@
 .storyform.sheet .view-mode-accent {
   border-left: 3px solid var(--sf-accent);
   padding-left: var(--sf-space-2);
+}
+.storyform.roll-result,
+.storyform.damage-result {
+  background: var(--sf-surface-panel);
+  color: var(--sf-text-body);
+  border: var(--sf-border-thin) solid var(--sf-border-control);
+  border-radius: var(--sf-radius-md);
+  padding: var(--sf-space-2);
+}
+.storyform.roll-result .roll-skill-name,
+.storyform.damage-result .roll-skill-name,
+.storyform.roll-result .damage-weapon,
+.storyform.damage-result .damage-weapon,
+.storyform.roll-result .damage-value,
+.storyform.damage-result .damage-value {
+  color: var(--sf-text-bright);
+  font-weight: bold;
+}
+.storyform.roll-result .roll-dc,
+.storyform.damage-result .roll-dc,
+.storyform.roll-result .damage-formula,
+.storyform.damage-result .damage-formula,
+.storyform.roll-result .dr-note,
+.storyform.damage-result .dr-note,
+.storyform.roll-result .attack-penalty,
+.storyform.damage-result .attack-penalty {
+  color: var(--sf-text-muted);
+}
+.storyform.roll-result .roll-header,
+.storyform.damage-result .roll-header,
+.storyform.roll-result .damage-header,
+.storyform.damage-result .damage-header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sf-space-2);
+}
+.storyform.roll-result.success .roll-outcome {
+  color: var(--sf-success);
+}
+.storyform.roll-result.failure .roll-outcome {
+  color: var(--sf-danger);
+}
+.storyform.roll-result .roll-outcome {
+  font-weight: bold;
+}
+.storyform.roll-result .hero-dice-used {
+  color: var(--sf-text-accent);
+}
+.storyform.damage-result .crit-label {
+  color: var(--sf-text-accent);
+  font-weight: bold;
 }
 .storyform.sheet form {
   height: 100%;
@@ -527,6 +588,20 @@
 }
 .storyform.sheet.item .item-header .item-header-fields {
   flex: 1;
+}
+.storyform.sheet.item .item-header .item-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-3);
+}
+.storyform.sheet.item .item-header,
+.storyform.sheet.item .item-body {
+  padding: var(--sf-space-3);
+}
+.storyform.sheet.item .form-group > label {
+  flex: 0 0 auto;
+  min-width: 8em;
+  white-space: normal;
 }
 .storyform.sheet.item .item-body-layout {
   display: flex;

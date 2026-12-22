@@ -8,14 +8,16 @@
     <div class="item-header-fields">
       <input class="item-name" type="text" name="name" value="{{item.name}}" placeholder="Armor Name" />
       <div class="item-subtitle">
-        <span class="item-type-label">Tier</span>
-        <select name="system.tier">
-          {{#each (numRange 1 5) as |n|}}
-          <option value="{{n}}" {{#if (eq n ../system.tier)}}selected{{/if}}>
-            {{n}}
-          </option>
-          {{/each}}
-        </select>
+        <label class="sf-inline-field">
+          <span>{{localize "STORYFORM.ArmorTier"}}</span>
+          <select name="system.tier">
+            {{#each (numRange 1 5) as |n|}}
+            <option value="{{n}}" {{#if (eq n ../system.tier)}}selected{{/if}}>
+              {{n}}
+            </option>
+            {{/each}}
+          </select>
+        </label>
       </div>
     </div>
   </header>

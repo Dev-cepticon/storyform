@@ -4,23 +4,25 @@
     <img class="item-img" src="{{item.img}}" data-action="editImage" data-edit="img" alt="{{item.name}}" title="{{item.name}}" />
     <div class="item-header-fields">
       <input class="item-name" type="text" name="name" value="{{item.name}}" placeholder="Weapon Name" />
+      {{!-- Visible labels wrap each control (S1-12: Category had none, Tier
+      read "— Tier"). --}}
       <div class="item-subtitle">
-        <select name="system.category">
-          <option value="melee" {{#if (eq system.category "melee" )}}selected{{/if}}>
-            Melee
-          </option>
-          <option value="gun" {{#if (eq system.category "gun" )}}selected{{/if}}>
-            Gun
-          </option>
-        </select>
-        <span class="item-type-label">— Tier</span>
-        <select name="system.tier">
-          {{#each (numRange 1 5) as |n|}}
-          <option value="{{n}}" {{#if (eq n ../system.tier)}}selected{{/if}}>
-            {{n}}
-          </option>
-          {{/each}}
-        </select>
+        <label class="sf-inline-field">
+          <span>{{localize "STORYFORM.WeaponCategory"}}</span>
+          <select name="system.category">
+            {{selectOptions categoryOptions selected=system.category localize=true}}
+          </select>
+        </label>
+        <label class="sf-inline-field">
+          <span>{{localize "STORYFORM.WeaponTier"}}</span>
+          <select name="system.tier">
+            {{#each (numRange 1 5) as |n|}}
+            <option value="{{n}}" {{#if (eq n ../system.tier)}}selected{{/if}}>
+              {{n}}
+            </option>
+            {{/each}}
+          </select>
+        </label>
       </div>
     </div>
   </header>
