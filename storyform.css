@@ -407,12 +407,6 @@
   height: 0;
   position: absolute;
 }
-.sf-switch input:checked + .sf-slider {
-  background-color: var(--sf-accent);
-}
-.sf-switch input:checked + .sf-slider::before {
-  transform: translateX(14px);
-}
 .sf-switch .sf-slider {
   position: absolute;
   top: 0;
@@ -422,7 +416,7 @@
   background-color: var(--sf-surface-raised);
   transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: var(--sf-radius-pill);
-  border: 1px solid var(--sf-border-subtle);
+  border: 1px solid var(--sf-border-control);
 }
 .sf-switch .sf-slider::before {
   content: "";
@@ -431,10 +425,21 @@
   width: 12px;
   left: 2px;
   bottom: 1px;
-  background-color: var(--sf-on-brand);
+  background-color: var(--sf-text-bright);
   transition: 0.3s;
   border-radius: 50%;
   box-shadow: 0 1px 3px var(--sf-shadow);
+}
+.sf-switch .sf-slider:has(input:checked) {
+  background-color: var(--sf-accent);
+}
+.sf-switch .sf-slider:has(input:checked)::before {
+  transform: translateX(14px);
+  background-color: var(--sf-on-accent);
+}
+.sf-switch .sf-slider:has(input:focus-visible) {
+  outline: var(--sf-border-thick) solid var(--sf-focus);
+  outline-offset: 2px;
 }
 .storyform .sf-inline-field {
   display: inline-flex;

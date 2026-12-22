@@ -34,6 +34,9 @@ How to add an entry:
 
 ### Changed
 
+- Labels for abilities, skills, sizes and NPC stances now follow the user's
+  language at display time. Modules can add to these lists while Foundry
+  starts up. (S1-04)
 - Easier-to-read text: body text is slightly larger (14px, labels 12px), and
   grey hint text, success/failure colours and control outlines meet
   accessibility contrast levels. (S1-11)
@@ -47,10 +50,6 @@ How to add an entry:
 - Roll and damage chat cards are readable in both themes; the outcome is
   shown in words and colour. (S1-12)
 - The "Change image" tooltip on race sheets is translatable. (S1-12)
-
-- Labels for abilities, skills, sizes and NPC stances now follow the user's
-  language at display time. Modules can add to these lists while Foundry
-  starts up. (S1-04)
 
 ## [0.2.6] - 2026-12-21
 
