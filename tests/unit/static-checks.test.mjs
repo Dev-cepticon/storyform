@@ -212,3 +212,26 @@ test("manifest: a suffixed version is an error", async () => {
   });
   assert.ok(hasError(report, "manifest", "is not plain MAJOR.MINOR.PATCH"));
 });
+
+test("macro-syntax: a PO macro with a syntax error is an error", async () => {
+  const report = await runOnCopy((root) => {
+    cpSync(path.join(repoRoot, "tools/macros"), path.join(root, "tools/macros"), {
+      recursive: true
+    });
+    writeFileSync(path.join(root, "tools/macros/qa-broken.js"), "const x = ;\n");
+  });
+  assert.ok(hasError(report, "macro-syntax", "tools/macros/qa-broken.js"));
+});
+
+test("macro-syntax: top-level await and return are valid in a macro body", async () => {
+  const report = await runOnCopy((root) => {
+    cpSync(path.join(repoRoot, "tools/macros"), path.join(root, "tools/macros"), {
+      recursive: true
+    });
+    writeFileSync(
+      path.join(root, "tools/macros/qa-ok.js"),
+      "if (!game.user.isGM) return;\nawait Promise.resolve();\n"
+    );
+  });
+  assert.deepEqual(report.errors, []);
+});

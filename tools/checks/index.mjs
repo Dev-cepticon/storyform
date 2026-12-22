@@ -1,5 +1,6 @@
 /** The static checks run by `npm run validate`, in report order. Each takes (report, root). */
 import { checkI18n } from "./i18n.mjs";
+import { checkMacroSyntax } from "./macros.mjs";
 import { checkDocumentTypes, checkManifest, checkManifestPaths } from "./manifest.mjs";
 import { checkActions, checkFieldNames } from "./sheets.mjs";
 import { checkTemplatePaths } from "./templates.mjs";
@@ -13,7 +14,8 @@ export const CHECKS = Object.freeze([
   checkTemplatePaths,
   checkI18n,
   checkActions,
-  checkFieldNames
+  checkFieldNames,
+  checkMacroSyntax
 ]);
 
 /**

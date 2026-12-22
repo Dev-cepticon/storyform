@@ -267,20 +267,24 @@ A story is done when **all** of these are true:
 1. Acceptance criteria are met and demonstrated, by its manual test script or automated tests.
 2. It works in Foundry v13 (build 351) with no console errors and debug logging off.
 3. Code follows this guide and has passed the review checklist above.
-4. Pure logic has unit tests; `npm run validate` (static checks: i18n, `data-action` handlers, `name="system.*"` fields, template paths, manifest) passes with 0 errors.
+4. Pure logic has unit tests; `npm run validate` (static checks: i18n, `data-action` handlers, `name="system.*"` fields, template paths, manifest, macro syntax) passes with 0 errors.
 5. Every user-visible string is in `lang/en.json`.
 6. Schema changes include a migration and a CHANGELOG line.
 7. Docs are updated where behavior changed: README, CHANGELOG, help text, rulings citations.
 8. It's committed to `dev` under the owner's name with a conventional commit message.
-9. **PO-session readiness** (Sprint 0 retro, action 1). Anything the PO will run in a test session passes this gate the day before:
-   - Every macro has been smoke-run in a live v13 world (Lena).
-   - Every console snippet follows the snippet rules (checked by Jordan):
+9. **PO-session readiness** (Sprint 0 retro, action 1). Anything the PO will run in a test session passes this gate the day before.
+
+   **The limitation, stated plainly:** the team has **no live Foundry**. The licence and the app are on the PO's machine only, so nobody on the team can run a macro or snippet in v13 before the PO does. The gate catches what can be caught without Foundry and labels the rest.
+   - **Stubbed-`game` harness:** every PO macro and console snippet runs in Node (`tests/`) against fake `game` collections, so typos and wrong API paths (like Sprint 0's `documentClass.collection`) fail before the session.
+   - **Static checks:** `npm run validate` passes, including the syntax check on macros.
+   - **Snippet rules** (checked by Jordan):
      - It starts with a space, because the PO's console drops the first pasted character.
      - It has no top-level `await`; it uses `.then(...)`.
      - It is standalone: it re-finds its documents with `game.actors.getName(...)` / `game.items.getName(...)` and relies on no shortcut from an earlier paste.
      - Shell commands are Windows PowerShell 5-safe: no quoted `--jq`; pipe to `ConvertFrom-Json` instead.
      - Paths sit under `%USERPROFILE%`, not the OneDrive-redirected Desktop.
-   - After any UI merge, all 8 sheet types have been opened and screenshotted.
+   - **Live-only steps are labelled.** Any step only live Foundry can verify (real Foundry APIs, rendering, the database) is marked **"first live run — PO"** in the script, with a fallback: what to do and what to record if it fails.
+   - After any UI merge, the script asks the PO for screenshots of all 8 sheet types at the start of the session.
    - The session script takes 60 minutes or less.
    - Every instruction to the PO is in one final message, never spread between tool calls.
 
