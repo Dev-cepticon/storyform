@@ -60,14 +60,23 @@ allow-list.
    `[Unreleased]` section sits above it.
 3. Schema check: `git diff vPREVIOUS -- module/data` shows no renamed or
    removed fields. If it does, a migration exists and was tested.
-4. Merge `dev` → `main`, create the annotated tag, push both.
+4. Push `dev` and wait for its CI run (**Lint, build, validate, test**) to go green.
+   Then fast-forward `main` to that exact commit, create the annotated tag, and push both:
+   `git switch main`, `git merge --ff-only dev`, `git tag -a vX.Y.Z -m "Storyform X.Y.Z"`,
+   `git push origin main vX.Y.Z`.
+   **Why fast-forward only:** the `protect-main` ruleset requires the CI check on every commit
+   that reaches `main`. A `--no-ff` merge creates a new commit that CI hasn't checked, so GitHub
+   rejects the push. A fast-forward moves `main` to the commit CI already passed on `dev`. If
+   `--ff-only` refuses (because `main` has a commit `dev` lacks), stop: merge `main` into `dev`
+   first, push `dev`, wait for green, then retry. A pull request from `dev` to `main` also works.
 5. Build the zip from the tag and check the listing against the allow-list.
 6. Smoke test: install the zip into a clean `Data/systems/storyform`, start a
    new world, and check there are no console errors.
 7. Create the GitHub release from the tag. Attach the zip and `system.json`,
    use the CHANGELOG section as the notes, and tick **Set as a pre-release**
    (before 1.0). Publish.
-8. Merge `main` back into `dev`.
+8. Nothing to merge back: after a fast-forward, `main` and `dev` point at the same commit.
+   (Releases before 0.3.0 used `--no-ff` merges; `dev` already contains them.)
 
 If anything fails after the tag is pushed, **don't move or delete the tag**.
 Keep the GitHub release as a draft and fix forward with the next patch version.
