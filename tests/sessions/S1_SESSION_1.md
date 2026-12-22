@@ -2,7 +2,7 @@
 
 **Goal:** prove the new tooling runs on your Windows machine, turn on CI on GitHub, smoke-test the constants and settings change (E04), and check the new look (tokens and the S3 label fixes) in dark and light themes.
 **Stories:** S1-01 tooling · S1-03 CI · S1-04 constants and settings · S1-11 tokens · S1-12 label fixes.
-**Build:** `dev` with S1-01, S1-02, S1-03, S1-04, S1-11 and S1-12 merged. **S1-06 (migrations) is not in this build**: it comes in Session 2.
+**Build:** `dev` with S1-01 to S1-04, S1-06, S1-11 and S1-12 merged. **This build includes the S1-06 migration.** Any world created before it asks to update its data when you open it. The migration test itself is in Session 2, on a copy of your real world. **Today, open only the new empty world from block C.** If an update dialog appears in any other world, click **Not now**.
 
 **Readiness gate (DoD 9), checked by Jordan on 22 Dec:**
 
@@ -77,17 +77,17 @@ gh run list --limit 3
 
 ## C · World, fixtures and E04 smoke test (5 min) · S1-04
 
-1. Launch your test world `storyform-qa-0.2.6`. **If a "Storyform: world data update" dialog appears, click Not now and tell the team.** This build shouldn't contain migrations.
-2. Run the fixture macro (`tests/fixtures/s0-fixture.js`) as a GM script macro, as in Session B. Expect a notification: "deleted 11, created 9 items and 2 actors".
+1. In Setup, create a **new world** `storyform-qa-s1` (Storyform system) and launch it. A new, empty world is stamped with the current data version, so **no update dialog should appear**. If one does, click **Not now** and note it.
+2. Run the fixture macro (`tests/fixtures/s0-fixture.js`) as a GM script macro, as in Session B. Expect a notification: "deleted 0, created 9 items and 2 actors".
 3. Do the checks below.
 
 | ✓   | Check                                                       | Expected                                                                                                                                               |
 | --- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 |     | The world loads; open all 8 SF-QA sheets once               | No red errors. Skill, ability, size and stance labels are words, not `STORYFORM.…` keys.                                                               |
 |     | **Game Settings → Configure Settings → Storyform**          | A **"Debug logging"** setting exists. Turn it on, open a sheet: `Storyform \|` lines appear in the console. Turn it off: they stop (no reload needed). |
-|     | Console: ` game.settings.get("storyform", "schemaVersion")` | `0`                                                                                                                                                    |
+|     | Console: ` game.settings.get("storyform", "schemaVersion")` | `1` (a new world starts at the current data version)                                                                                                   |
 
-🔶 **First live run — PO** (settings registration and CONFIG at `init`). **Fallback:** if a sheet shows raw `STORYFORM.…` keys, screenshot it and note which label. If the setting is missing, record it and carry on.
+🔶 **First live run — PO** (settings registration, CONFIG at `init`, and the new-world stamp from S1-06). The fixture macro still writes the 0.2.x field name `oncePerturn`; the class sheet in D1 row 5 should show both "Once per Round" entries, which is an early sign the read-time migration works. **Fallback:** if a sheet shows raw `STORYFORM.…` keys, screenshot it and note which label. If the setting is missing, record it and carry on.
 
 ## D · New look: theme probe, then 8 sheets in dark and light (17 min) · S1-11, S1-12
 
@@ -154,7 +154,7 @@ Paste the results table below (and the screenshot folder) into the session threa
 | B     | push · CI run green · ruleset `protect-main` active |                | run URL: |
 | C     | world loads, 8 sheets, labels are words             |                |          |
 | C     | Debug logging setting on/off                        |                |          |
-| C     | `schemaVersion` = 0                                 |                |          |
+| C     | `schemaVersion` = 1                                 |                |          |
 | D0    | theme probe table                                   |                | paste    |
 | D1/D2 | 8 sheets readable, nothing clipped                  | dark ☐ light ☐ |          |
 | D1/D2 | Weapon Category + Tier labels; Armor Tier           | dark ☐ light ☐ |          |
