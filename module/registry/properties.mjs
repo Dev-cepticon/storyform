@@ -98,8 +98,9 @@ export const WEAPON_PROPERTIES = Object.freeze([
   weapon("requirement", "arcaneBound", 3, { applies: ALL_WEAPONS }),
   weapon("requirement", "servoAssisted", 3, { applies: ALL_WEAPONS }),
   // The rules say "Melee/Heavy Gun"; which guns count as heavy is the GM's call, so the
-  // validator only checks the category.
-  weapon("requirement", "strengthGated", 2, { applies: ["melee", "gun"] }),
+  // validator only checks the category. Missile is included: canon missile weapons carry it
+  // (rules review, S1-10).
+  weapon("requirement", "strengthGated", 2, { applies: ALL_WEAPONS }),
   weapon("oncePerRound", "knockback", 3, { applies: ALL_WEAPONS }),
   weapon("oncePerRound", "switchFireMode", 2, { applies: ["gun"] }),
   weapon("oncePerRound", "disarm", 3, { applies: ["melee"] }),

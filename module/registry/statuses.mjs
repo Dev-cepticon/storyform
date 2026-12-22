@@ -128,10 +128,9 @@ export const STATUSES = Object.freeze([
   status("disoriented", {
     aliases: ["blinded"],
     expiry: END_OF_NEXT_TURN,
-    effects: [
-      { target: "dc.physical", value: 2 },
-      { target: "dc.ranged", value: 2 }
-    ],
+    // "Physical or ranged" checks: every ranged attack uses Shooting, a Dexterity skill, so
+    // `dc.physical` already covers it. Adding `dc.ranged` too would count the status twice.
+    effects: [{ target: "dc.physical", value: 2 }],
     automation: "full"
   }),
   status("rattled", {
@@ -152,8 +151,9 @@ export const STATUSES = Object.freeze([
     aliases: ["hindered"],
     expiry: { type: "rounds", rounds: 1 },
     clearedBy: [{ method: "action" }],
+    // Partial: the ban on bonus (free) movement is left to the GM.
     effects: [{ target: "speed.multiplier", value: 0.5 }],
-    automation: "full"
+    automation: "partial"
   }),
   status("poisoned", {
     aliases: ["toxic"],

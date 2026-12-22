@@ -102,15 +102,15 @@ Innate or conditional damage resistance. Race traits and items use it (R-10).
 
 ### 2.5 Once-per-round ability, `oncePerRound[]` entry
 
-Replaces 0.2.6's `oncePerturn`. "Once per turn" became "once per round" (R-09): the ability is used on your turn for its action cost, **or** as your Reaction when someone else's action triggers it.
+Replaces 0.2.6's `oncePerturn` (renamed per R-09). How triggered use works is defined by R-09 and implemented in the roll and combat code.
 
-| Field         | Type        | Default | Meaning                                                                                                                                                                                                                   | Status                          |
-| ------------- | ----------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `id`          | string(16)  | random  | Stable entry id (§1).                                                                                                                                                                                                     | new                             |
-| `name`        | string      | `""`    | Display name.                                                                                                                                                                                                             | kept                            |
-| `actionCost`  | integer 0–3 | `1`     | Actions it costs on your own turn.                                                                                                                                                                                        | changed (was `cost`, default 0) |
-| `trigger`     | string      | `""`    | When it can be used outside your turn (e.g. "when an adjacent ally is attacked"). Empty = only on your turn. A triggered ability used out of turn costs no action and doesn't use your Reaction, once per trigger (R-09). | new                             |
-| `description` | string      | `""`    | Short mechanical description.                                                                                                                                                                                             | kept                            |
+| Field         | Type        | Default | Meaning                                                                                  | Status                          |
+| ------------- | ----------- | ------- | ---------------------------------------------------------------------------------------- | ------------------------------- |
+| `id`          | string(16)  | random  | Stable entry id (§1).                                                                    | new                             |
+| `name`        | string      | `""`    | Display name.                                                                            | kept                            |
+| `actionCost`  | integer 0–3 | `1`     | Actions it costs on your own turn.                                                       | changed (was `cost`, default 0) |
+| `trigger`     | string      | `""`    | When it can be used outside your turn, in a few words. Empty = only on your turn (R-09). | new                             |
+| `description` | string      | `""`    | Short mechanical description.                                                            | kept                            |
 
 ### 2.6 Hero Dice ability, `heroDiceAbilities[]` entry
 
@@ -127,12 +127,12 @@ Replaces 0.2.6's `oncePerturn`. "Once per turn" became "once per round" (R-09): 
 
 ### 2.7 Uses, `uses`
 
-For gear with limited uses (R-27: 3 uses unless stated otherwise; nothing restores them automatically).
+For gear with limited uses. Nothing restores uses automatically (R-27). Most gear doesn't track uses, so the default is untracked; an item with limited uses sets `max` (3 unless its entry says otherwise, R-27).
 
 | Field   | Type        | Default | Meaning                                            | Status |
 | ------- | ----------- | ------- | -------------------------------------------------- | ------ |
-| `value` | integer ≥ 0 | `3`     | Uses left.                                         | new    |
-| `max`   | integer ≥ 0 | `3`     | Uses when full. `0` = the item doesn't track uses. | new    |
+| `value` | integer ≥ 0 | `0`     | Uses left.                                         | new    |
+| `max`   | integer ≥ 0 | `0`     | Uses when full. `0` = the item doesn't track uses. | new    |
 
 ### 2.8 Item property reference, `properties[]` entry (weapons and armor)
 
@@ -207,7 +207,7 @@ For gear with limited uses (R-27: 3 uses unless stated otherwise; nothing restor
 | `kind`      | `melee`, `ranged`, `special` | `"melee"` | `melee`/`ranged` are attacks. `special` is anything else (an area effect, a buff).                  |
 | `dc`        | integer 1–30 or `null`       | `11`      | The action DC the NPC's attack must beat, rolled d20 like a check. `null` for actions with no roll. |
 | `damage`    | dice formula or `""`         | `""`      | Damage on a hit.                                                                                    |
-| `effect`    | string                       | `""`      | Short effect text (e.g. "push the target 1 square").                                                |
+| `effect`    | string                       | `""`      | Short effect note (e.g. "knocks the target down").                                                  |
 | `statusIds` | status id[]                  | `[]`      | Statuses applied on a hit (§8).                                                                     |
 
 ---
@@ -218,21 +218,21 @@ For gear with limited uses (R-27: 3 uses unless stated otherwise; nothing restor
 
 ### 5.1 race
 
-| Field                                                             | Type        | Default                        | Meaning                                                                        | Status                       |
-| ----------------------------------------------------------------- | ----------- | ------------------------------ | ------------------------------------------------------------------------------ | ---------------------------- |
-| `size`                                                            | size enum   | `"medium"`                     | Token footprint.                                                               | kept                         |
-| `age.maturity` / `age.max`                                        | integer     | `18` / `100`                   | Flavor.                                                                        | kept                         |
-| `speed`                                                           | integer ≥ 1 | `3`                            | Squares per Move (R-35: "Speed").                                              | changed (was `movement`)     |
-| `hpBonus`                                                         | integer     | `0`                            | Extra max HP. No published race uses it; it's kept for homebrew (R-14).        | kept                         |
-| `abilityModifiers[]`                                              | §2.1        | `[]`                           | Ability DC changes.                                                            | kept (`choice` added)        |
-| `skillModifiers[]`                                                | §2.2        | `[]`                           | Rare for races.                                                                | kept                         |
-| `drBonus[]`                                                       | §2.4        | `[]`                           | Innate DR (R-10: +2 as written).                                               | new                          |
-| `perks[]`                                                         | §2.3        | `[]`                           | Racial traits.                                                                 | new (replaces `racialTrait`) |
-| `oncePerRound[]`                                                  | §2.5        | `[]`                           | Racial once-per-round abilities.                                               | changed (was `oncePerturn`)  |
-| `heroDiceAbilities[]`                                             | §2.6        | `[]`                           | Racial Hero Dice abilities.                                                    | kept                         |
-| `config.hasAbilities` / `hasSkills` / `hasAction` / `hasHeroDice` | boolean     | `true`/`false`/`false`/`false` | Which sections the race sheet shows. `hasAction` = the once-per-round section. | kept                         |
-| `config.editMode` / `config.showSidebar`                          | boolean     | —                              | **Removed.** This is sheet-window state, not game data (D-13).                 | removed (§11)                |
-| `description`                                                     | HTML        | `""`                           | Description.                                                                   | kept                         |
+| Field                                                             | Type                            | Default                        | Meaning                                                                        | Status                                           |
+| ----------------------------------------------------------------- | ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `size`                                                            | size enum                       | `"medium"`                     | Token footprint.                                                               | kept                                             |
+| `age.maturity` / `age.max`                                        | integer / integer ≥ 1 or `null` | `18` / `100`                   | Flavor. `age.max: null` = ageless or unknown.                                  | changed (`max` nullable; widening, no migration) |
+| `speed`                                                           | integer ≥ 1                     | `3`                            | Squares per Move (R-35: "Speed").                                              | changed (was `movement`)                         |
+| `hpBonus`                                                         | integer                         | `0`                            | Extra max HP. No published race uses it; it's kept for homebrew (R-14).        | kept                                             |
+| `abilityModifiers[]`                                              | §2.1                            | `[]`                           | Ability DC changes.                                                            | kept (`choice` added)                            |
+| `skillModifiers[]`                                                | §2.2                            | `[]`                           | Rare for races.                                                                | kept                                             |
+| `drBonus[]`                                                       | §2.4                            | `[]`                           | Innate DR (R-10: +2 as written).                                               | new                                              |
+| `perks[]`                                                         | §2.3                            | `[]`                           | Racial traits.                                                                 | new (replaces `racialTrait`)                     |
+| `oncePerRound[]`                                                  | §2.5                            | `[]`                           | Racial once-per-round abilities.                                               | changed (was `oncePerturn`)                      |
+| `heroDiceAbilities[]`                                             | §2.6                            | `[]`                           | Racial Hero Dice abilities.                                                    | kept                                             |
+| `config.hasAbilities` / `hasSkills` / `hasAction` / `hasHeroDice` | boolean                         | `true`/`false`/`false`/`false` | Which sections the race sheet shows. `hasAction` = the once-per-round section. | kept                                             |
+| `config.editMode` / `config.showSidebar`                          | boolean                         | —                              | **Removed.** This is sheet-window state, not game data (D-13).                 | removed (§11)                                    |
+| `description`                                                     | HTML                            | `""`                           | Description.                                                                   | kept                                             |
 
 ### 5.2 class
 
@@ -315,7 +315,7 @@ Tools, consumables and general adventuring gear. There's no carry weight. Ready 
 | -------------------------- | ---------------------------------------- | ----------- | --------------------------------------------------------------------- |
 | `category`                 | `tool`, `consumable`, `general`, `relic` | `"general"` | Kind of gear.                                                         |
 | `essential`                | boolean                                  | `false`     | Counts toward the 3–5 essential tools a character has ready.          |
-| `uses`                     | §2.7                                     | `{3, 3}`    | Limited uses. `max: 0` = untracked.                                   |
+| `uses`                     | §2.7                                     | `{0, 0}`    | Limited uses. `max: 0` = untracked (the default).                     |
 | `checkModifier.skills`     | skill[]                                  | `[]`        | Checks the item makes easier or harder when used.                     |
 | `checkModifier.dcModifier` | integer, signed                          | `0`         | The DC change for those checks (R-03, R-19: expressed as Difficulty). |
 | `effect`                   | string                                   | `""`        | Short mechanical effect.                                              |
@@ -344,6 +344,8 @@ Tools, consumables and general adventuring gear. There's no carry weight. Ready 
 
 **Added later (E42, property automation):** per-property automation hooks and parameters. Those read their numbers from `RULES` (e.g. `RULES.piercingDR`).
 
+**Effect text hook (optional, D-22).** The system ships no effect text. A content module may fill `CONFIG.STORYFORM.propertyText[itemType][key]` and `CONFIG.STORYFORM.statusText[id]` at `setup`, keyed exactly like `properties.byKey` and `statusesById`. Each value is an HTML string. Sheets and tooltips show it when present and fall back to the label alone when it's absent. The system creates both objects empty at `init`. Code reading them lands with E42.
+
 **CONFIG shape:** `CONFIG.STORYFORM.properties = { groups[], rarities[], weapon[], armor[], byKey: { weapon: {key: record}, armor: {...} } }`. Modules may add records at `init` (add to the lists and to `byKey`), using keys prefixed with their module id to avoid clashes.
 
 ---
@@ -354,16 +356,16 @@ Tools, consumables and general adventuring gear. There's no carry weight. Ready 
 
 **Record shape:**
 
-| Field           | Type                                       | Meaning                                                                                                                                                                                  |
-| --------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`            | string                                     | Stable camelCase id. It's also the token HUD status id and the ActiveEffect `statuses` entry (E27).                                                                                      |
-| `label`         | i18n key                                   | Display name, including any paired name.                                                                                                                                                 |
-| `aliases`       | string[]                                   | Paired names, for search and reskinning.                                                                                                                                                 |
-| `expiry`        | `{ type, rounds?, rest? }`                 | `type` ∈ `endOfTurn`, `endOfNextTurn`, `rounds`, `rest`, `none`.                                                                                                                         |
-| `clearedBy`     | list                                       | Ways to end it early: `{ method, byAlly?, skill?, ability?, timing? }`, `method` ∈ `action`, `actionAndCheck`, `check`, `move`, `healing`, `combatEnd`, `damageFromSource`, `treatment`. |
-| `ongoingDamage` | `{ formula, timing, ignoresDR }` or `null` | Damage at the start of the target's turn. General DR never reduces it (R-22).                                                                                                            |
-| `effects`       | list of `{ target, value }`                | Mechanical effects, as modifier targets (below).                                                                                                                                         |
-| `automation`    | `full`, `partial`, `chatOnly`              | `full` = the system applies every effect. `partial` = some effects are left to the GM. `chatOnly` = behavioral; posted for the GM (D-18).                                                |
+| Field           | Type                                       | Meaning                                                                                                                                                                                          |
+| --------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`            | string                                     | Stable camelCase id. It's also the token HUD status id and the ActiveEffect `statuses` entry (E27).                                                                                              |
+| `label`         | i18n key                                   | Display name, including any paired name.                                                                                                                                                         |
+| `aliases`       | string[]                                   | Paired names, for search and reskinning.                                                                                                                                                         |
+| `expiry`        | `{ type, rounds?, rest? }`                 | `type` ∈ `endOfTurn`, `endOfNextTurn`, `rounds`, `rest`, `none`. Turns are always the **affected** creature's own turns: `endOfTurn` = the end of its next own turn after the status is applied. |
+| `clearedBy`     | list                                       | Ways to end it early: `{ method, byAlly?, skill?, ability?, timing? }`, `method` ∈ `action`, `actionAndCheck`, `check`, `move`, `healing`, `combatEnd`, `damageFromSource`, `treatment`.         |
+| `ongoingDamage` | `{ formula, timing, ignoresDR }` or `null` | Damage at the start of the target's turn. General DR never reduces it (R-22).                                                                                                                    |
+| `effects`       | list of `{ target, value }`                | Mechanical effects, as modifier targets (below).                                                                                                                                                 |
+| `automation`    | `full`, `partial`, `chatOnly`              | `full` = the system applies every effect. `partial` = some effects are left to the GM. `chatOnly` = behavioral; posted for the GM (D-18).                                                        |
 
 **Status rules the system enforces (R-22):** reapplying a status refreshes it and doesn't stack. A player character can have at most `RULES.maxStatusEffects` (2) at once: applying a third warns the GM, who chooses which to drop.
 
@@ -388,7 +390,7 @@ These abstract targets are what statuses (and later perks and items) change. The
 | `damageDealt.multiplier`   | number       | Multiplies damage the actor deals with physical attacks (rounded down).    |
 | `damageTaken.bonusFormula` | dice formula | Extra damage added to successful attacks against the actor.                |
 
-When several sources change the same target: DC changes and `actions.delta` **add**. Multipliers **multiply**. `set` values take the **lowest**. Booleans are true if **any** source sets them.
+When several sources change the same target: DC changes and `actions.delta` **add**. Multipliers **multiply**. `set` values take the **lowest**. Booleans are true if **any** source sets them. **One status applies at most once to a given check**, even if more than one of its targets matches that check.
 
 ---
 
@@ -430,6 +432,8 @@ Two levels:
 | More than 2 statuses on a PC (R-22)                                                                                 | warn                                          | status apply                  |
 | Public text fields contain no long rules passages (D-22)                                                            | **error**                                     | validator                     |
 
+**Build-time checks for the content pipeline (E10, content validator only):** asserted pack counts, duplicate slugs or `_id` collisions, `startingGear` UUIDs and NPC `statusIds` that don't resolve, and a missing `flags.storyform.source` on private-module documents are **errors**. A `missile` or `gun` weapon with `range: "adjacent"` is a **warning**.
+
 ---
 
 ## 11. Migration map: 0.2.6 → contract v1
@@ -465,7 +469,7 @@ Step 3 is one migration with several parts, so the E20 work lands together. If E
 | ---- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | C-01 | Status and property effects use **abstract modifier targets** (§8), not ActiveEffect keys. | The registry can freeze before the pipeline (E08a) picks its field paths. The pipeline owns the mapping.             |
 | C-02 | **Entry ids** on once-per-round and Hero Dice abilities and on NPC actions.                | Runtime "used this round" state needs a stable reference. Array indexes shift when entries are reordered or deleted. |
-| C-03 | Weapons and armor have **separate property records** for shared keys.                      | Effects differ (e.g. weapon Fragile breaks the weapon; armor Fragile loses DR).                                      |
+| C-03 | Weapons and armor have **separate property records** for shared keys.                      | Their effects differ between the weapon and armor versions.                                                          |
 | C-04 | `properties[].key = "custom"` plus `name` allows homebrew and reskins.                     | The rules present properties as examples to reskin.                                                                  |
 | C-05 | Derp DC changes apply only when the roller ticks them.                                     | Whether a Derp's situation applies is a judgment call (D-18).                                                        |
 | C-06 | Character `hp.max`, `dr` and `speed` are **derived**.                                      | Stored copies were silently overwritten (S0-11 finding). GMs adjust through `hp.bonus` and `drBonus`.                |

@@ -117,3 +117,14 @@ test("registry records are frozen", () => {
   assert.ok(Object.isFrozen(WEAPON_PROPERTIES[0]));
   assert.ok(Object.isFrozen(STATUSES[0].effects));
 });
+
+test("Strength-Gated fits missile weapons too (rules review, S1-10)", () => {
+  assert.ok(getPropertyDefinition("weapon", "strengthGated").applies.includes("missile"));
+});
+
+test("no status changes both dc.physical and dc.ranged (ranged checks are physical; one status counts once)", () => {
+  for (const entry of STATUSES) {
+    const targets = entry.effects.map((effect) => effect.target);
+    assert.ok(!(targets.includes("dc.physical") && targets.includes("dc.ranged")), entry.id);
+  }
+});

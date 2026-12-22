@@ -74,7 +74,11 @@ export function registerSystemConfig() {
       byKey: PROPERTIES_BY_KEY
     },
     statuses: STATUSES,
-    statusesById: STATUSES_BY_ID
+    statusesById: STATUSES_BY_ID,
+    // Optional effect text filled by a content module at `setup` (docs/SCHEMA.md §7). The
+    // system ships none (D-22); readers fall back to the label.
+    propertyText: { weapon: {}, armor: {} },
+    statusText: {}
   };
 }
 
