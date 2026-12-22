@@ -45,6 +45,10 @@ How to add an entry:
   Reactions and Hero Dice through `system.mod.*` change keys (see
   `docs/ACTIVE_EFFECTS.md`). Character Speed already follows them; rolls will
   use the DC changes in a later release. (S1-07)
+- For developers: a registry of every weapon and armor property (31 and 28)
+  and every status effect (18), with stable keys and English names, available
+  as `CONFIG.STORYFORM.properties` and `CONFIG.STORYFORM.statuses`. Nothing
+  changes at the table yet. (S1-10)
 
 ### Changed
 
