@@ -18,6 +18,34 @@ export const MIGRATION_STEPS = Object.freeze([
 /** The schema version this code writes. A world at this version needs no migration. */
 export const CURRENT_SCHEMA_VERSION = MIGRATION_STEPS.at(-1).version;
 
+/** Action id of the confirmation dialog's "Update now" button. */
+export const CONFIRM_ACTION = "update";
+
+/**
+ * What the runner should do for a world at `storedVersion`.
+ * @param {number} storedVersion  The world's `schemaVersion` setting.
+ * @param {number} [currentVersion=CURRENT_SCHEMA_VERSION]
+ * @returns {"none"|"prompt"|"newer"}  `none`: up to date; `prompt`: ask the GM to migrate;
+ *   `newer`: the world was saved by a newer system, so warn and change nothing.
+ */
+export function migrationDecision(storedVersion, currentVersion = CURRENT_SCHEMA_VERSION) {
+  if (!Number.isInteger(storedVersion)) return "prompt";
+  if (storedVersion === currentVersion) return "none";
+  return storedVersion > currentVersion ? "newer" : "prompt";
+}
+
+/**
+ * Whether the confirmation dialog's result means "migrate now".
+ * Only the exact "Update now" action counts. Foundry v13's `DialogV2.wait` resolves a button
+ * without a callback to its action string ("later") and a closed window to `null` (with
+ * `rejectClose: false`); both, and anything unexpected, mean no.
+ * @param {*} dialogResult
+ * @returns {boolean}
+ */
+export function isMigrationConfirmed(dialogResult) {
+  return dialogResult === CONFIRM_ACTION;
+}
+
 /**
  * Steps a world at `storedVersion` still needs.
  * @param {number} storedVersion  The world's `schemaVersion` setting (0 = never migrated).

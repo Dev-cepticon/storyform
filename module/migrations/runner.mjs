@@ -7,7 +7,14 @@
 import { SYSTEM_ID } from "../constants.mjs";
 import { SETTINGS } from "../settings.mjs";
 import { log } from "../utility/utility.mjs";
-import { CURRENT_SCHEMA_VERSION, pendingSteps, planWorldStep } from "./plan.mjs";
+import {
+  CONFIRM_ACTION,
+  CURRENT_SCHEMA_VERSION,
+  isMigrationConfirmed,
+  migrationDecision,
+  pendingSteps,
+  planWorldStep
+} from "./plan.mjs";
 
 /**
  * Update options for every migration write.
@@ -20,15 +27,18 @@ const WRITE_OPTIONS = Object.freeze({ diff: false, render: false, storyformMigra
 const PACK_TYPES = Object.freeze(["Item", "Actor"]);
 
 /**
- * Run pending migrations if this world needs them. Call from the `ready` hook.
- * Only the active GM runs it, so two GMs logging in can't migrate twice.
+ * Offer pending migrations to the GM. Call from the `ready` hook.
+ * Only the active GM is asked (never players, and never two GMs at once). Nothing changes unless
+ * the GM picks "Update now"; "Not now" or closing the dialog leaves the world untouched and the
+ * question comes back on the next load.
  * @returns {Promise<void>}
  */
 export async function migrateWorldIfNeeded() {
-  if (!game.users.activeGM?.isSelf) return;
+  if (!game.user.isGM || !game.users.activeGM?.isSelf) return;
   const storedVersion = game.settings.get(SYSTEM_ID, SETTINGS.schemaVersion);
-  if (storedVersion === CURRENT_SCHEMA_VERSION) return;
-  if (storedVersion > CURRENT_SCHEMA_VERSION) {
+  const decision = migrationDecision(storedVersion);
+  if (decision === "none") return;
+  if (decision === "newer") {
     ui.notifications.warn(
       game.i18n.format("STORYFORM.Migration.NewerWorld", {
         stored: storedVersion,
@@ -38,7 +48,43 @@ export async function migrateWorldIfNeeded() {
     );
     return;
   }
+  if (!(await confirmMigration(storedVersion))) {
+    log(`Migration from schema ${storedVersion} postponed by the GM`);
+    return;
+  }
   await migrateWorld(storedVersion);
+}
+
+/**
+ * Ask the GM whether to update world data now.
+ * @param {number} storedVersion
+ * @returns {Promise<boolean>} True only for "Update now".
+ */
+async function confirmMigration(storedVersion) {
+  const { DialogV2 } = foundry.applications.api;
+  const content = `<p>${game.i18n.format("STORYFORM.Migration.Prompt.Content", {
+    from: storedVersion,
+    to: CURRENT_SCHEMA_VERSION
+  })}</p><p><strong>${game.i18n.localize("STORYFORM.Migration.Prompt.Backup")}</strong></p>`;
+  const result = await DialogV2.wait({
+    window: { title: game.i18n.localize("STORYFORM.Migration.Prompt.Title") },
+    content,
+    // Closing the window resolves to null (no) instead of throwing.
+    rejectClose: false,
+    buttons: [
+      {
+        action: CONFIRM_ACTION,
+        label: game.i18n.localize("STORYFORM.Migration.Prompt.Update"),
+        icon: "fa-solid fa-database"
+      },
+      {
+        action: "later",
+        label: game.i18n.localize("STORYFORM.Migration.Prompt.Later"),
+        default: true
+      }
+    ]
+  });
+  return isMigrationConfirmed(result);
 }
 
 /**
@@ -73,6 +119,7 @@ export async function migrateWorld(fromVersion = 0) {
     await migrateCompendia(step, counts);
   }
 
+  log("Migration counts", counts);
   reportResult(counts);
   if (counts.failures === 0) {
     await game.settings.set(SYSTEM_ID, SETTINGS.schemaVersion, CURRENT_SCHEMA_VERSION);

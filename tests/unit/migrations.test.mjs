@@ -17,6 +17,8 @@ import {
   CURRENT_SCHEMA_VERSION,
   MIGRATION_STEPS,
   applyItemUpdate,
+  isMigrationConfirmed,
+  migrationDecision,
   pendingSteps,
   planWorldStep
 } from "../../module/migrations/plan.mjs";
@@ -72,6 +74,25 @@ test("when the world is at version 0, then step 1 is pending; at the current ver
     ["oncePerRound"]
   );
   assert.deepEqual(pendingSteps(CURRENT_SCHEMA_VERSION), []);
+});
+
+// ── GM confirmation (the runner never migrates without "Update now") ─
+test("when the world is behind, then the GM is prompted; when current, nothing; when newer, warn", () => {
+  assert.equal(migrationDecision(0, 1), "prompt");
+  assert.equal(migrationDecision(1, 1), "none");
+  assert.equal(migrationDecision(2, 1), "newer");
+  assert.equal(migrationDecision(undefined, 1), "prompt");
+});
+
+test("when the GM picks Update now, then the migration is confirmed", () => {
+  assert.equal(isMigrationConfirmed("update"), true);
+});
+
+test("when the GM picks Not now or closes the dialog, then nothing is migrated", () => {
+  // DialogV2.wait resolves a callback-less button to its action string and a closed window to null.
+  for (const result of ["later", null, undefined, "", "Update", true, { action: "update" }]) {
+    assert.equal(isMigrationConfirmed(result), false, String(result));
+  }
 });
 
 // ── Read-time migrateData helper ───────────────────────────────────
