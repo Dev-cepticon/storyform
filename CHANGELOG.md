@@ -21,6 +21,10 @@ How to add an entry:
 
 - A "Debug logging" option in Game Settings (per user, off by default) for
   troubleshooting. It replaces the always-off developer switch. (S1-04)
+- For developers: the rules math for checks, Difficulty, damage, skill points
+  and Hero Dice now lives in one unit-tested module (`module/rules/`). Nothing
+  changes at the table yet; sheets and rolls switch to it in later stories.
+  (S1-05)
 
 ### Changed
 

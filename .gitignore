@@ -12,6 +12,8 @@ node_modules/
 .eslintcache
 
 rules/
+# The pure rules-math code module is public code, not the private rules text (S1-05).
+!/module/rules/
 planning/
 .env
 .env.*
