@@ -230,6 +230,9 @@ export const STATUSES = Object.freeze([
   })
 ]);
 
+/** Every status id, in display order. */
+export const STATUS_IDS = Object.freeze(STATUSES.map((entry) => entry.id));
+
 /** Status records by id. */
 export const STATUSES_BY_ID = Object.freeze(
   Object.fromEntries(STATUSES.map((entry) => [entry.id, entry]))

@@ -47,9 +47,15 @@ function scanUses(root) {
   return { literals, prefixes };
 }
 
-/** Keys of every key list exported by module/constants.mjs. */
+/** Key-list modules the allowlist's dynamic prefixes may name exports from. */
+const KEY_LIST_MODULES = Object.freeze(["module/constants.mjs", "module/registry/index.mjs"]);
+
+/** Every export of the key-list modules (constants and registry), merged by name. */
 async function loadConstants(root) {
-  return import(pathToFileURL(path.join(root, "module/constants.mjs")).href);
+  const modules = await Promise.all(
+    KEY_LIST_MODULES.map((file) => import(pathToFileURL(path.join(root, file)).href))
+  );
+  return Object.assign({}, ...modules);
 }
 
 /** The i18n check described at the top of this file. */
@@ -82,7 +88,7 @@ export async function checkI18n(report, root) {
     if (!Array.isArray(constants[source])) {
       report.error(
         check,
-        `${ALLOWLIST_FILE}: "${prefix}" names ${source}, which constants.mjs doesn't export as a list`
+        `${ALLOWLIST_FILE}: "${prefix}" names ${source}, which constants.mjs and the registry don't export as a list`
       );
       continue;
     }

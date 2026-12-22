@@ -146,6 +146,17 @@ export const ARMOR_PROPERTIES = Object.freeze([
   armor("heroDice", "overchargeShielding", 4, { heroDiceCost: COST_ONE_OR_MORE })
 ]);
 
+/** Property group keys, in display order. */
+export const PROPERTY_GROUP_KEYS = Object.freeze(PROPERTY_GROUPS.map((group) => group.key));
+
+/** Rarity keys, lowest tier floor first. */
+export const RARITY_KEYS = Object.freeze(Object.values(RARITY_BY_MIN_TIER));
+
+/** Every property key, weapon and armor, without duplicates (shared keys share a label). */
+export const PROPERTY_KEYS = Object.freeze([
+  ...new Set([...WEAPON_PROPERTIES, ...ARMOR_PROPERTIES].map((entry) => entry.key))
+]);
+
 /** Property records by item type, then by key. */
 export const PROPERTIES_BY_KEY = Object.freeze({
   weapon: Object.freeze(Object.fromEntries(WEAPON_PROPERTIES.map((entry) => [entry.key, entry]))),
