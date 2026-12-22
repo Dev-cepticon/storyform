@@ -52,7 +52,7 @@ export default [
   },
   {
     // Node tooling: build scripts and unit tests.
-    files: ["tools/**/*.mjs", "tests/**/*.test.mjs", "*.config.mjs"],
+    files: ["tools/**/*.mjs", "tests/**/*.test.mjs", "tests/harness/**/*.mjs", "*.config.mjs"],
     languageOptions: {
       globals: { ...globals.node }
     },
