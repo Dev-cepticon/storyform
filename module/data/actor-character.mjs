@@ -1,11 +1,13 @@
 import { buildAttributesSchema , buildAbilitiesSchema, buildSkillsSchema } from "./shared-schema.mjs";
 import { log } from "../utility/utility.mjs";
-import { ABILITY_KEYS, SKILLS_BY_ABILITY, SKILL_ABILITY } from "../constants.mjs";
+import { ABILITY_KEYS, SKILL_ABILITY } from "../constants.mjs";
 import { abilityLabelKey } from "../config.mjs";
 import {
   abilityDC,
   boughtSkillDC,
   effectiveSpeed,
+  overspentAbilities,
+  raceAbilityModifiers,
   rolledAbilityDC,
   skillDC,
   skillPointCost,
@@ -105,7 +107,7 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
     if (raceItem) {
       log("this.attributes.hp.tempMax", this.attributes.hp.tempMax);
       this.attributes.movement = raceItem.system.movement ?? this.attributes.movement;
-      raceItem.system.abilityModifiers?.forEach(m => mods.abilities[m.ability] += toModifier(m.modifier));
+      mods.abilities = raceAbilityModifiers(raceItem.system.abilityModifiers);
       raceItem.system.skillModifiers?.forEach(m => mods.skills[m.skill] = (mods.skills[m.skill] || 0) + toModifier(m.modifier));
     }
     // Speed after status modifiers; halvings stack (R-45).
@@ -125,8 +127,8 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
       const { dc, isBelowSoftFloor } = abilityDC(ability.dc, [mods.abilities[id] || 0]);
       ability.total = dc;
       ability.isBelowSoftFloor = isBelowSoftFloor;
-      // TODO(S1-08, R-04): count skill points from the post-race DC (`dc`).
-      ability.skillPoints = skillPointPool(base);
+      // R-04: skill points come from the ability DC after race modifiers.
+      ability.skillPoints = skillPointPool(dc);
       ability.dc = base;
     }
 
@@ -146,6 +148,12 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
       skill.dc = base
     }
 
+    // Shown on the sheet; overspending only warns (PO decision P4).
+    for (const ability of Object.values(this.abilities)) {
+      ability.skillPointsRemaining = ability.skillPoints - ability.skillPointsSpent;
+      ability.isOverspent = ability.skillPointsRemaining < 0;
+    }
+
     log("derived data finished");
   }
 
@@ -160,17 +168,18 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
     const abilities = foundry.utils.mergeObject(this.abilities, changed.system?.abilities || {}, { inplace: false });
     const skills = foundry.utils.mergeObject(this.skills, changed.system?.skills || {}, { inplace: false });
 
-    for (const abilityKey of ABILITY_KEYS) {
-      const limit = skillPointPool(abilities[abilityKey].dc);
-      const spent = SKILLS_BY_ABILITY[abilityKey]
-        .reduce((sum, key) => sum + skillPointCost(skills[key].dc), 0);
-      if (spent > limit) {
-        ui.notifications.warn(game.i18n.format("STORYFORM.Warning.SkillPointsExceeded", {
-          ability: game.i18n.localize(abilityLabelKey(abilityKey)),
-          spent,
-          limit
-        }));
-      }
+    // R-04: the limit counts race modifiers, and the warning says so (QA D15).
+    const raceItem = this.parent?.itemTypes?.race?.[0];
+    const raceModifiers = raceAbilityModifiers(raceItem?.system.abilityModifiers);
+    const abilityDCs = Object.fromEntries(ABILITY_KEYS.map((key) => [key, abilities[key].dc]));
+    const skillDCs = Object.fromEntries(Object.entries(skills).map(([key, skill]) => [key, skill.dc]));
+    for (const entry of overspentAbilities(abilityDCs, skillDCs, raceModifiers)) {
+      const ability = game.i18n.localize(abilityLabelKey(entry.ability));
+      const data = { ability, spent: entry.spent, limit: entry.pool, dc: entry.dc, race: raceItem?.name };
+      const key = entry.raceModifier !== 0
+        ? "STORYFORM.Warning.SkillPointsExceededRace"
+        : "STORYFORM.Warning.SkillPointsExceeded";
+      ui.notifications.warn(game.i18n.format(key, data));
     }
     return true;
   }

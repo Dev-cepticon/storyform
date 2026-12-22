@@ -3,7 +3,7 @@
  * No Foundry globals; unit-tested in tests/unit/rules-character.test.mjs.
  * Data models call into it from S1-07/S1-08; it never reads or writes documents.
  */
-import { RULES } from "../constants.mjs";
+import { ABILITY_KEYS, RULES, SKILLS_BY_ABILITY } from "../constants.mjs";
 import { assertInteger, sumIntegers } from "./assert.mjs";
 
 /**
@@ -79,4 +79,41 @@ export function skillPointBudget(abilityDCAfterRace, boughtSkillDCs) {
   const pool = skillPointPool(abilityDCAfterRace);
   const spent = boughtSkillDCs.reduce((sum, dc) => sum + skillPointCost(dc), 0);
   return { pool, spent, remaining: pool - spent, isOverspent: spent > pool };
+}
+
+/**
+ * Sum a race's ability modifiers per ability (file 02 step 2). Entries for unknown abilities or
+ * with a blank modifier are ignored, so half-edited homebrew races don't break the sheet.
+ * @param {Array<{ability: string, modifier: number}>} [abilityModifiers=[]]
+ * @returns {Record<string, number>} Every ability key, 0 when the race doesn't change it.
+ */
+export function raceAbilityModifiers(abilityModifiers = []) {
+  const totals = Object.fromEntries(ABILITY_KEYS.map((key) => [key, 0]));
+  for (const entry of abilityModifiers ?? []) {
+    if (!(entry?.ability in totals) || !Number.isInteger(entry.modifier)) continue;
+    totals[entry.ability] += entry.modifier;
+  }
+  return totals;
+}
+
+/**
+ * Ability groups whose skill points are overspent, counted from the ability DC **after** race
+ * modifiers (R-04). Used for the sheet warning; nothing is blocked or changed (PO decision P4).
+ * @param {Record<string, number>} abilityDCs      Stored (rolled) ability DCs by key.
+ * @param {Record<string, number>} skillDCs        Bought skill DCs by key.
+ * @param {Record<string, number>} [raceModifiers] From {@link raceAbilityModifiers}.
+ * @returns {Array<{ability: string, dc: number, raceModifier: number, pool: number, spent: number}>}
+ */
+export function overspentAbilities(abilityDCs, skillDCs, raceModifiers = {}) {
+  const overspent = [];
+  for (const ability of ABILITY_KEYS) {
+    const raceModifier = raceModifiers[ability] ?? 0;
+    const { dc } = abilityDC(abilityDCs[ability], [raceModifier]);
+    const budget = skillPointBudget(
+      dc,
+      SKILLS_BY_ABILITY[ability].map((skill) => skillDCs[skill])
+    );
+    if (budget.isOverspent) overspent.push({ ability, dc, raceModifier, pool: budget.pool, spent: budget.spent });
+  }
+  return overspent;
 }

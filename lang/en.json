@@ -109,6 +109,7 @@
   "STORYFORM.RollCriticalFailure": "Critical Failure!",
   "STORYFORM.Roll.InvalidDamageFormula": "{weapon} has an invalid damage formula \"{formula}\". Damage was not rolled.",
   "STORYFORM.Warning.SkillPointsExceeded": "{ability} skill points exceeded ({spent}/{limit}).",
+  "STORYFORM.Warning.SkillPointsExceededRace": "{ability} skill points exceeded ({spent}/{limit}). The limit counts {race}'s modifier: {ability} DC {dc}.",
   "STORYFORM.Settings.DebugLogging.Name": "Debug logging",
   "STORYFORM.Migration.Prompt.Title": "Storyform: world data update",
   "STORYFORM.Migration.Prompt.Content": "This world's data needs an update from version {from} to version {to} to work with this version of Storyform.",
