@@ -272,3 +272,16 @@ A story is done when **all** of these are true:
 6. Schema changes include a migration and a CHANGELOG line.
 7. Docs are updated where behavior changed: README, CHANGELOG, help text, rulings citations.
 8. It's committed to `dev` under the owner's name with a conventional commit message.
+9. **PO-session readiness** (Sprint 0 retro, action 1). Anything the PO will run in a test session passes this gate the day before:
+   - Every macro has been smoke-run in a live v13 world (Lena).
+   - Every console snippet follows the snippet rules (checked by Jordan):
+     - It starts with a space, because the PO's console drops the first pasted character.
+     - It has no top-level `await`; it uses `.then(...)`.
+     - It is standalone: it re-finds its documents with `game.actors.getName(...)` / `game.items.getName(...)` and relies on no shortcut from an earlier paste.
+     - Shell commands are Windows PowerShell 5-safe: no quoted `--jq`; pipe to `ConvertFrom-Json` instead.
+     - Paths sit under `%USERPROFILE%`, not the OneDrive-redirected Desktop.
+   - After any UI merge, all 8 sheet types have been opened and screenshotted.
+   - The session script takes 60 minutes or less.
+   - Every instruction to the PO is in one final message, never spread between tool calls.
+
+   Nadia confirms the gate was followed before each session.
