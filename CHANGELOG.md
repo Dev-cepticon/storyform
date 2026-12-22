@@ -17,6 +17,17 @@ How to add an entry:
 
 ## [Unreleased]
 
+### Added
+
+- A "Debug logging" option in Game Settings (per user, off by default) for
+  troubleshooting. It replaces the always-off developer switch. (S1-04)
+
+### Changed
+
+- Labels for abilities, skills, sizes and NPC stances now follow the user's
+  language at display time. Modules can add to these lists while Foundry
+  starts up. (S1-04)
+
 ## [0.2.6] - 2026-12-21
 
 Bug-fix release for Foundry VTT v13 (tested on build 351). No data fields were

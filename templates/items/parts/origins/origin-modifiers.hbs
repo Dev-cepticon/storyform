@@ -19,7 +19,7 @@ Params:
         {{!-- Use c.key for the 'value' (what saves to the DB) --}}
         {{!-- Use c.label for the 'text' (what the user sees) --}}
         <option value="{{c.key}}" {{#if (eq c.key (lookup mod ../../typeKey))}}selected{{/if}}>
-          {{c.label}}
+          {{localize c.label}}
         </option>
         {{/each}}
       </select>

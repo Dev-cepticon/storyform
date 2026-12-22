@@ -1,4 +1,5 @@
 import { buildOriginSchema } from "./shared-schema.mjs";
+import { SIZE_KEYS } from "../constants.mjs";
 //import { log } from "../utility/utility.mjs";
 
 
@@ -35,7 +36,7 @@ export default class RaceData extends foundry.abstract.TypeDataModel {
       }),
       size: new StringField({
         initial: "medium",
-        choices: ["tiny", "small", "medium", "large", "huge"],
+        choices: [...SIZE_KEYS],
         label: "STORYFORM.RaceSize"
       }),
       age: new SchemaField({

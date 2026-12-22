@@ -1,8 +1,6 @@
 import { rollSkill, rollAttack, rollAbilityCheck } from "../rolls/skill-roll.mjs";
 import { log } from "../utility/utility.mjs";
-
-/** Item types a character may own only one of (race, class, background). */
-const ORIGIN_TYPES = Object.freeze(["race", "class", "background"]);
+import { ORIGIN_TYPES } from "../constants.mjs";
 
 const { ActorSheetV2 } = foundry.applications.sheets;
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -140,15 +138,16 @@ export default class StoryformCharacterSheet
 
     // Structure is driven by CONFIG.STORYFORM.skillsByAbility — skills are
     // never hardcoded here. Adding a skill to config.mjs propagates automatically.
-    return CONFIG.STORYFORM.abilities.map(({ key: abilityKey }) => ({
+    // CONFIG labels are i18n keys; the template localizes `labelKey`.
+    return CONFIG.STORYFORM.abilities.map(({ key: abilityKey, label: abilityLabel }) => ({
       key: abilityKey,
-      labelKey: `STORYFORM.Ability${abilityKey.charAt(0).toUpperCase()}${abilityKey.slice(1)}`,
+      labelKey: abilityLabel,
       dc: a[abilityKey].dc,
       skillPoints: a[abilityKey].skillPoints,
       spent: a[abilityKey].skillPointsSpent,
-      skills: CONFIG.STORYFORM.skillsByAbility[abilityKey].map(({ key: skillKey, label }) => ({
+      skills: CONFIG.STORYFORM.skillsByAbility[abilityKey].map(({ key: skillKey, label: skillLabel }) => ({
         key: skillKey,
-        labelKey: `STORYFORM.Skill${skillKey.charAt(0).toUpperCase()}${skillKey.slice(1)}`,
+        labelKey: skillLabel,
         dc: s[skillKey].dc
       }))
     }));

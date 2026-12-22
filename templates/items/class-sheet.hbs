@@ -24,7 +24,7 @@
           <select name="system.skillModifiers.{{i}}.skill">
             {{#each @root.skillChoices as |choice|}}
             <option value="{{choice.key}}" {{#if (eq mod.skill choice.key)}}selected{{/if}}>
-              {{choice.label}}
+              {{localize choice.label}}
             </option>
             {{/each}}
           </select>
