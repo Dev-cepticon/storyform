@@ -1,0 +1,58 @@
+# Continuous integration for Storyform (S1-03).
+# Runs the same checks a contributor runs locally, on every push and pull request to dev and main.
+# Needs no secrets and only read access to the repository.
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per branch or PR. A newer push cancels the older run on PRs and dev,
+  # but never on main, so every release merge commit gets a finished result.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    name: Lint, build, validate, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+
+      - name: Set up Node (version from .nvmrc)
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install exact tool versions
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build CSS from LESS
+        run: npm run build
+
+      - name: Committed storyform.css matches the LESS sources
+        run: |
+          if ! git diff --quiet -- storyform.css; then
+            echo "::error file=storyform.css::storyform.css is out of date. Run 'npm run build' and commit the result with the LESS change."
+            git diff --stat -- storyform.css
+            exit 1
+          fi
+
+      - name: Static checks
+        run: npm run validate
+
+      - name: Unit tests
+        run: npm test

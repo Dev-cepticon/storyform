@@ -58,3 +58,9 @@ Then add that commit's hash to a `.git-blame-ignore-revs` file so `git blame` sk
 node tools/create-github-issues.mjs --file ..\planning\sprints\sprint-00\ISSUES.md          # preview
 node tools/create-github-issues.mjs --file ..\planning\sprints\sprint-00\ISSUES.md --apply  # create
 ```
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request to `dev` and `main` (and by hand from the Actions tab). It needs no secrets and has read-only access. Steps, in order: `npm ci` → `npm run lint` → `npm run build` → a check that the committed `storyform.css` matches what the build produced → `npm run validate` → `npm test`. If CI fails on the CSS step, run `npm run build` and commit `storyform.css` with the LESS change.
+
+Issue forms live in `.github/ISSUE_TEMPLATE/`: bug report, rules question and feedback. All of them remind reporters not to paste rules text.

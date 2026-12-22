@@ -1,0 +1,84 @@
+name: Bug report
+description: Something in the Storyform system doesn't work as expected.
+title: "[Bug]: "
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please fill in as much as you can. One bug per issue.
+        **This repository is public.** Don't paste text from the Storyform rulebook; describe the rule in your own words.
+  - type: input
+    id: system-version
+    attributes:
+      label: Storyform version
+      description: Setup → Game Systems, or the version in system.json.
+      placeholder: "0.2.6"
+    validations:
+      required: true
+  - type: input
+    id: foundry-build
+    attributes:
+      label: Foundry VTT version and build
+      description: Shown at the bottom of the Setup screen.
+      placeholder: "13.351"
+    validations:
+      required: true
+  - type: textarea
+    id: modules
+    attributes:
+      label: Active modules
+      description: List the modules enabled in the world, or write "none". Try reproducing with all modules disabled if you can.
+      placeholder: "none"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a character
+        2. Open the Gear tab
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console output
+      description: Press F12, open the Console tab, reproduce the bug, and paste any red errors here.
+      render: text
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or video
+      description: Drag images into this box. A screenshot of the sheet or chat card helps most.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: Or "Foundry desktop app".
+      placeholder: "Firefox 133"
+  - type: dropdown
+    id: impact
+    attributes:
+      label: How bad is it?
+      options:
+        - "Blocks play or loses data"
+        - "A feature is broken"
+        - "Annoying, but there's a workaround"
+        - "Cosmetic"
+    validations:
+      required: true
