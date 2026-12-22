@@ -1,7 +1,7 @@
 /**
  * Item property registry: the stable keys, groups and tier floors of every weapon and armor
  * property (schema contract v1, docs/SCHEMA.md §7). Plain frozen data, no Foundry globals.
- * Holds no effect text: descriptions live in the private content source (D-22). Automation
+ * Keys, labels and numbers are public data (D-23); it holds no effect text, which lives in the private content source (D-22). Automation
  * hooks and per-property numbers are added with the property automation epic (E42).
  */
 

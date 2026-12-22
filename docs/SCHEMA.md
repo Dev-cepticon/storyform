@@ -5,7 +5,7 @@
 
 This document is the **contract** for every piece of data the Storyform system stores: actor and item fields, their types, defaults and meaning, the registry keys that items refer to, and the migrations that move a 0.2.6 world to contract v1. Code (`module/data/*`), content source files (`content/`), the content validator and the sheets all follow it.
 
-What this document is **not**: a rules reference. It names fields and keys and says what they mean in plain words. It does not reproduce the rulebook. Effect text for properties and statuses lives in the private content source. Rulings are cited only by ID (`R-xx`).
+What this document is **not**: a rules reference. It names fields and keys and says what they mean in plain words. It does not reproduce the rulebook. Effect text for properties and statuses lives in the private content source. Game mechanics (keys, labels and numbers) are public data in `module/registry/` (D-23). Rulings are cited only by ID (`R-xx`).
 
 **How to change it:** any change to a field name, type, allowed values or meaning is a contract change. It needs a new contract minor version (v1.1, …), a CHANGELOG line, and, if stored data changes, a migration (see §11) in the same commit. Adding an optional field with a default is a minor change. Renaming, removing or retyping a field is a migration.
 
@@ -325,6 +325,8 @@ Tools, consumables and general adventuring gear. There's no carry weight. Ready 
 
 ## 7. Property registry
 
+**Public data (D-23).** Mechanics (keys, labels, tier floors, numbers) are public in `module/registry/`. Rules text and effect descriptions are never in public files; effect text reaches the UI only through the optional `propertyText`/`statusText` hook below.
+
 **Source of truth:** `module/registry/properties.mjs` (exported on `CONFIG.STORYFORM.properties`). It holds **31 weapon** and **28 armor** properties. Weapons and armor have separate records, even where the key is the same (`fragile`, `reinforced`, `strengthGated`, `cybernetic`, `arcaneBound`, `servoAssisted`), because their effects differ. Effect text is not in the registry or this document. It lives in the private content source.
 
 **Record shape:**
@@ -373,24 +375,24 @@ Tools, consumables and general adventuring gear. There's no carry weight. Ready 
 
 These abstract targets are what statuses (and later perks and items) change. The modifier pipeline (E08a) maps each one to a field on the derived `system.mod` tree and its ActiveEffect change key. This list is the interface between the registry and the pipeline.
 
-| Target                     | Value        | Meaning                                                                    |
-| -------------------------- | ------------ | -------------------------------------------------------------------------- |
-| `dc.all`                   | integer      | DC change on every d20 check the actor makes.                              |
-| `dc.physical`              | integer      | DC change on checks using Strength or Dexterity, or their skills.          |
-| `dc.ranged`                | integer      | DC change on ranged attacks and Shooting checks.                           |
-| `dc.attack`                | integer      | DC change on the actor's attack rolls.                                     |
-| `dc.strength`              | integer      | DC change on Strength checks and Strength-group skills.                    |
-| `dc.againstTarget`         | integer      | DC change on attacks made **against** the actor (e.g. −2 = easier to hit). |
-| `speed.multiplier`         | number       | Multiplies Speed (rounded down).                                           |
-| `speed.set`                | integer      | Sets Speed (e.g. 0). It wins over multipliers.                             |
-| `actions.delta`            | integer      | Change to actions this turn.                                               |
-| `actions.set`              | integer      | Sets actions (e.g. 0).                                                     |
-| `reaction.lost`            | boolean      | The actor can't take Reactions.                                            |
-| `heroDice.blocked`         | boolean      | The actor can't spend Hero Dice.                                           |
-| `damageDealt.multiplier`   | number       | Multiplies damage the actor deals with physical attacks (rounded down).    |
-| `damageTaken.bonusFormula` | dice formula | Extra damage added to successful attacks against the actor.                |
+| Target                     | Value        | Meaning                                                                                                                                    |
+| -------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dc.all`                   | integer      | DC change on every d20 check the actor makes.                                                                                              |
+| `dc.physical`              | integer      | DC change on checks using Strength or Dexterity, or their skills.                                                                          |
+| `dc.ranged`                | integer      | DC change on ranged attacks and Shooting checks.                                                                                           |
+| `dc.attack`                | integer      | DC change on the actor's attack rolls.                                                                                                     |
+| `dc.strength`              | integer      | DC change on Strength checks and Strength-group skills.                                                                                    |
+| `dc.againstTarget`         | integer      | DC change on attacks made **against** the actor (e.g. −2 = easier to hit).                                                                 |
+| `speed.multiplier`         | number       | Multiplies Speed. Each halving effect applies separately, so two halvings give a quarter (R-45). Rounded down once, after all multipliers. |
+| `speed.set`                | integer      | Sets Speed (e.g. 0). It wins over multipliers.                                                                                             |
+| `actions.delta`            | integer      | Change to actions this turn.                                                                                                               |
+| `actions.set`              | integer      | Sets actions (e.g. 0).                                                                                                                     |
+| `reaction.lost`            | boolean      | The actor can't take Reactions.                                                                                                            |
+| `heroDice.blocked`         | boolean      | The actor can't spend Hero Dice.                                                                                                           |
+| `damageDealt.multiplier`   | number       | Multiplies damage the actor deals with physical attacks (rounded down).                                                                    |
+| `damageTaken.bonusFormula` | dice formula | Extra damage added to successful attacks against the actor.                                                                                |
 
-When several sources change the same target: DC changes and `actions.delta` **add**. Multipliers **multiply**. `set` values take the **lowest**. Booleans are true if **any** source sets them. **One status applies at most once to a given check**, even if more than one of its targets matches that check.
+When several sources change the same target: DC changes and `actions.delta` **add**. Multipliers **multiply** (R-45: halving effects stack; round down once at the end). `set` values take the **lowest**. Booleans are true if **any** source sets them. **One status applies at most once to a given check**, even if more than one of its targets matches that check.
 
 ---
 
@@ -465,13 +467,15 @@ Step 3 is one migration with several parts, so the E20 work lands together. If E
 
 ## 12. Contract decisions log
 
-| #    | Decision                                                                                   | Why                                                                                                                  |
-| ---- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| C-01 | Status and property effects use **abstract modifier targets** (§8), not ActiveEffect keys. | The registry can freeze before the pipeline (E08a) picks its field paths. The pipeline owns the mapping.             |
-| C-02 | **Entry ids** on once-per-round and Hero Dice abilities and on NPC actions.                | Runtime "used this round" state needs a stable reference. Array indexes shift when entries are reordered or deleted. |
-| C-03 | Weapons and armor have **separate property records** for shared keys.                      | Their effects differ between the weapon and armor versions.                                                          |
-| C-04 | `properties[].key = "custom"` plus `name` allows homebrew and reskins.                     | The rules present properties as examples to reskin.                                                                  |
-| C-05 | Derp DC changes apply only when the roller ticks them.                                     | Whether a Derp's situation applies is a judgment call (D-18).                                                        |
-| C-06 | Character `hp.max`, `dr` and `speed` are **derived**.                                      | Stored copies were silently overwritten (S0-11 finding). GMs adjust through `hp.bonus` and `drBonus`.                |
-| C-07 | NPC abilities and skills stay as full objects, and the sheet hides untouched ones.         | Sparse objects aren't practical with `SchemaField`, and this needs no migration.                                     |
-| C-08 | No player award-request data anywhere.                                                     | R-42: only the GM awards Hero Dice.                                                                                  |
+| #    | Decision                                                                                                         | Why                                                                                                                  |
+| ---- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| C-01 | Status and property effects use **abstract modifier targets** (§8), not ActiveEffect keys.                       | The registry can freeze before the pipeline (E08a) picks its field paths. The pipeline owns the mapping.             |
+| C-02 | **Entry ids** on once-per-round and Hero Dice abilities and on NPC actions.                                      | Runtime "used this round" state needs a stable reference. Array indexes shift when entries are reordered or deleted. |
+| C-03 | Weapons and armor have **separate property records** for shared keys.                                            | Their effects differ between the weapon and armor versions.                                                          |
+| C-04 | `properties[].key = "custom"` plus `name` allows homebrew and reskins.                                           | The rules present properties as examples to reskin.                                                                  |
+| C-05 | Derp DC changes apply only when the roller ticks them.                                                           | Whether a Derp's situation applies is a judgment call (D-18).                                                        |
+| C-06 | Character `hp.max`, `dr` and `speed` are **derived**.                                                            | Stored copies were silently overwritten (S0-11 finding). GMs adjust through `hp.bonus` and `drBonus`.                |
+| C-07 | NPC abilities and skills stay as full objects, and the sheet hides untouched ones.                               | Sparse objects aren't practical with `SchemaField`, and this needs no migration.                                     |
+| C-08 | No player award-request data anywhere.                                                                           | R-42: only the GM awards Hero Dice.                                                                                  |
+| C-09 | Status and property mechanics are public data in `module/registry/`; effect text only via the private text hook. | D-23 (Rules Owner, 2026-12-22).                                                                                      |
+| C-10 | Speed multipliers stack: each halving applies separately, rounded down once at the end.                          | R-45 (Rules Owner, 2026-12-22). E08a implements the merge.                                                           |

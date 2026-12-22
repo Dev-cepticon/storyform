@@ -3,7 +3,8 @@
  * status clears, and its mechanical effects as abstract modifier targets. Plain frozen data,
  * no Foundry globals. The effects become ActiveEffect changes once the modifier pipeline
  * (E08a) defines its change keys; the token HUD list (CONFIG.statusEffects) is built from this
- * registry in E27. Holds no rules text (D-22).
+ * registry in E27. Mechanics are public data (D-23); no rules text (D-22).
+ * Speed multipliers stack: two halving statuses give a quarter, rounded down once (R-45; E08a).
  */
 
 /**
