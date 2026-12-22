@@ -36,8 +36,14 @@ const PACK_TYPES = Object.freeze(["Item", "Actor"]);
 export async function migrateWorldIfNeeded() {
   if (!game.user.isGM || !game.users.activeGM?.isSelf) return;
   const storedVersion = game.settings.get(SYSTEM_ID, SETTINGS.schemaVersion);
-  const decision = migrationDecision(storedVersion);
+  const isEmptyWorld = game.actors.size === 0 && game.items.size === 0;
+  const decision = migrationDecision(storedVersion, { isEmptyWorld });
   if (decision === "none") return;
+  if (decision === "stamp") {
+    // A new world has nothing to migrate; don't ask (S1-06 review, minor 1).
+    await game.settings.set(SYSTEM_ID, SETTINGS.schemaVersion, CURRENT_SCHEMA_VERSION);
+    return;
+  }
   if (decision === "newer") {
     ui.notifications.warn(
       game.i18n.format("STORYFORM.Migration.NewerWorld", {
@@ -90,7 +96,7 @@ async function confirmMigration(storedVersion) {
 /**
  * Migrate world documents, unlocked compendia and unlinked tokens from `fromVersion` to the
  * current schema version, then record the new version. Safe to run again: steps are idempotent,
- * so a second run reports no changes. Exposed as `game.storyform.migrateWorld()` for re-runs
+ * so a second run rewrites the same values and changes no data. Exposed as `game.storyform.migrateWorld()` for re-runs
  * (e.g. after unlocking a compendium).
  * @param {number} [fromVersion=0]  Version to migrate from; 0 re-checks every step.
  * @returns {Promise<object>} The counts reported to the GM.
@@ -101,12 +107,13 @@ export async function migrateWorld(fromVersion = 0) {
     game.i18n.format("STORYFORM.Migration.Start", { version: CURRENT_SCHEMA_VERSION })
   );
 
+  // origins: race/class/background items written; items/actors/tokens/packs: where they live.
   const counts = {
+    origins: 0,
     items: 0,
     actors: 0,
     tokens: 0,
     packs: 0,
-    entries: 0,
     lockedPacks: 0,
     failures: 0
   };
@@ -119,7 +126,8 @@ export async function migrateWorld(fromVersion = 0) {
     await migrateCompendia(step, counts);
   }
 
-  log("Migration counts", counts);
+  // Not behind the debug setting: the GM may need these numbers to report a problem.
+  console.warn("Storyform | Migration finished", counts);
   reportResult(counts);
   if (counts.failures === 0) {
     await game.settings.set(SYSTEM_ID, SETTINGS.schemaVersion, CURRENT_SCHEMA_VERSION);
@@ -146,14 +154,43 @@ async function tryWrite(label, write, counts) {
 }
 
 /**
+ * Sources of the loaded world documents, in `game.data` shape, for the planner. These have been
+ * through `migrateData()`, which is fine: the step writes every origin item regardless (M1).
+ * @returns {{items: object[], actors: object[], scenes: object[]}}
+ */
+function worldSources() {
+  return {
+    items: game.items.map((item) => item._source),
+    actors: game.actors.map(actorSource),
+    scenes: game.scenes.map((scene) => ({
+      _id: scene.id,
+      tokens: scene.tokens.map((token) => ({
+        _id: token.id,
+        actorLink: token.actorLink,
+        // ActorDelta owns only the items stored in the delta; base-actor items are migrated
+        // through the world actor.
+        delta: { items: token.delta?.items?.map((item) => item._source) ?? [] }
+      }))
+    }))
+  };
+}
+
+/**
+ * An actor's id and embedded item sources.
+ * @param {Actor} actor
+ * @returns {{_id: string, items: object[]}}
+ */
+function actorSource(actor) {
+  return { _id: actor.id, items: actor.items.map((item) => item._source) };
+}
+
+/**
  * Migrate world Items, world Actors' items and unlinked tokens' delta items.
- * Plans from `game.data`, the raw stored sources, because loaded documents have already been
- * through `migrateData()` and no longer show the legacy key.
  * @param {object} step
  * @param {object} counts  Mutated.
  */
 async function migrateWorldDocuments(step, counts) {
-  const plan = planWorldStep(step, game.data);
+  const plan = planWorldStep(step, worldSources());
 
   if (plan.items.length > 0) {
     const ok = await tryWrite(
@@ -163,11 +200,11 @@ async function migrateWorldDocuments(step, counts) {
     );
     if (ok) {
       counts.items += plan.items.length;
-      counts.entries += plan.itemEntries;
+      counts.origins += plan.items.length;
     }
   }
 
-  for (const { actorId, updates, entries } of plan.actors) {
+  for (const { actorId, updates } of plan.actors) {
     const actor = game.actors.get(actorId);
     if (!actor) continue;
     const ok = await tryWrite(
@@ -177,11 +214,11 @@ async function migrateWorldDocuments(step, counts) {
     );
     if (ok) {
       counts.actors += 1;
-      counts.entries += entries;
+      counts.origins += updates.length;
     }
   }
 
-  for (const { sceneId, tokenId, updates, entries } of plan.tokens) {
+  for (const { sceneId, tokenId, updates } of plan.tokens) {
     const token = game.scenes.get(sceneId)?.tokens.get(tokenId);
     if (!token?.delta) continue;
     const ok = await tryWrite(
@@ -191,7 +228,7 @@ async function migrateWorldDocuments(step, counts) {
     );
     if (ok) {
       counts.tokens += 1;
-      counts.entries += entries;
+      counts.origins += updates.length;
     }
   }
 }
@@ -215,14 +252,16 @@ async function migrateCompendia(step, counts) {
 }
 
 /**
+ * Migrate an unlocked Item compendium. Loads the documents (not the index), so the write does not
+ * depend on what the index projection returns.
  * @param {object} step
  * @param {CompendiumCollection} pack
  * @param {object} counts
- * @returns {Promise<boolean>} Whether anything in the pack was changed.
+ * @returns {Promise<boolean>} Whether anything in the pack was written.
  */
 async function migrateItemPack(step, pack, counts) {
-  const index = await pack.getIndex({ fields: ["system"] });
-  const plan = planWorldStep(step, { items: [...index] });
+  const documents = await pack.getDocuments();
+  const plan = planWorldStep(step, { items: documents.map((item) => item._source) });
   if (plan.items.length === 0) return false;
   const ok = await tryWrite(
     `compendium ${pack.collection}`,
@@ -230,34 +269,40 @@ async function migrateItemPack(step, pack, counts) {
       Item.implementation.updateDocuments(plan.items, { ...WRITE_OPTIONS, pack: pack.collection }),
     counts
   );
-  if (ok) counts.entries += plan.itemEntries;
+  if (ok) counts.origins += plan.items.length;
+  log(`Migration: compendium ${pack.collection}: ${plan.items.length} origin items written`);
   return ok;
 }
 
 /**
+ * Migrate the embedded origin items of actors in an unlocked Actor compendium.
+ * First live run is the PO's Session 2 (S1-06 review M2); the per-pack line below is always
+ * printed so a skipped pack is visible.
  * @param {object} step
  * @param {CompendiumCollection} pack
  * @param {object} counts
- * @returns {Promise<boolean>} Whether anything in the pack was changed.
+ * @returns {Promise<boolean>} Whether anything in the pack was written.
  */
 async function migrateActorPack(step, pack, counts) {
-  const index = await pack.getIndex({ fields: ["items"] });
-  const plan = planWorldStep(step, { actors: [...index] });
-  let changed = false;
-  for (const { actorId, updates, entries } of plan.actors) {
-    const actor = await pack.getDocument(actorId);
+  const documents = await pack.getDocuments();
+  const plan = planWorldStep(step, { actors: documents.map(actorSource) });
+  let written = 0;
+  for (const { actorId, updates } of plan.actors) {
+    const actor = documents.find((document) => document.id === actorId);
     if (!actor) continue;
     const ok = await tryWrite(
       `compendium actor ${pack.collection}.${actorId}`,
       () => actor.updateEmbeddedDocuments("Item", updates, WRITE_OPTIONS),
       counts
     );
-    if (ok) {
-      changed = true;
-      counts.entries += entries;
-    }
+    if (ok) written += updates.length;
   }
-  return changed;
+  counts.origins += written;
+  console.warn(
+    `Storyform | Migration: actor compendium ${pack.collection}: ${documents.length} actors, ` +
+      `${written} embedded origin items written`
+  );
+  return written > 0;
 }
 
 /**
@@ -266,10 +311,9 @@ async function migrateActorPack(step, pack, counts) {
  */
 function reportResult(counts) {
   const version = CURRENT_SCHEMA_VERSION;
-  const changed = counts.items + counts.actors + counts.tokens + counts.packs;
-  if (changed === 0 && counts.failures === 0) {
+  if (counts.origins === 0 && counts.failures === 0) {
     ui.notifications.info(game.i18n.format("STORYFORM.Migration.NothingToDo", { version }));
-  } else if (changed > 0) {
+  } else if (counts.origins > 0) {
     ui.notifications.info(
       game.i18n.format("STORYFORM.Migration.Complete", { version, ...counts }),
       {

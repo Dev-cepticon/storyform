@@ -17,6 +17,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   MIGRATION_STEPS,
   applyItemUpdate,
+  countWrites,
   isMigrationConfirmed,
   migrationDecision,
   pendingSteps,
@@ -78,10 +79,15 @@ test("when the world is at version 0, then step 1 is pending; at the current ver
 
 // ── GM confirmation (the runner never migrates without "Update now") ─
 test("when the world is behind, then the GM is prompted; when current, nothing; when newer, warn", () => {
-  assert.equal(migrationDecision(0, 1), "prompt");
-  assert.equal(migrationDecision(1, 1), "none");
-  assert.equal(migrationDecision(2, 1), "newer");
-  assert.equal(migrationDecision(undefined, 1), "prompt");
+  assert.equal(migrationDecision(0, { currentVersion: 1 }), "prompt");
+  assert.equal(migrationDecision(1, { currentVersion: 1 }), "none");
+  assert.equal(migrationDecision(2, { currentVersion: 1 }), "newer");
+  assert.equal(migrationDecision(undefined, { currentVersion: 1 }), "prompt");
+});
+
+test("when a behind world has no actors or items, then the version is stamped without asking", () => {
+  assert.equal(migrationDecision(0, { currentVersion: 1, isEmptyWorld: true }), "stamp");
+  assert.equal(migrationDecision(2, { currentVersion: 1, isEmptyWorld: true }), "newer");
 });
 
 test("when the GM picks Update now, then the migration is confirmed", () => {
@@ -131,10 +137,23 @@ test("when an origin item has the legacy key, then the update sets the new key a
   });
 });
 
-test("when an item is not an origin or has no legacy key, then no update is planned", () => {
+test("when an item is not an origin, then no update is planned", () => {
   assert.equal(planItemUpdate({ _id: "w", type: "weapon", system: { [LEGACY_KEY]: [] } }), null);
-  assert.equal(planItemUpdate({ _id: "r", type: "race", system: { [CURRENT_KEY]: [] } }), null);
-  assert.equal(planItemUpdate({ _id: "n", type: "race" }), null);
+  assert.equal(planItemUpdate(undefined), null);
+});
+
+test("M1: when an origin source no longer shows the legacy key, then it is still written with the deletion", () => {
+  // Foundry runs migrateData() on the source in place, so loaded documents look migrated even
+  // when the database still holds oncePerturn. The write must not depend on seeing the old key.
+  assert.deepEqual(
+    planItemUpdate({ _id: "r", type: "race", system: { [CURRENT_KEY]: [{ name: "A" }] } }).update,
+    { _id: "r", [`system.${CURRENT_KEY}`]: [{ name: "A" }], [`system.-=${LEGACY_KEY}`]: null }
+  );
+  assert.deepEqual(planItemUpdate({ _id: "n", type: "race" }).update, {
+    _id: "n",
+    [`system.${CURRENT_KEY}`]: [],
+    [`system.-=${LEGACY_KEY}`]: null
+  });
 });
 
 test("when the update is planned, then it does not share arrays with the source", () => {
@@ -150,9 +169,9 @@ test("on the minimal 0.2.5 world, the plan covers world items, actor items and u
   const plan = planWorldStep(step, world);
   assert.deepEqual(
     plan.items.map((update) => update._id),
-    ["wClass000000001", "wBackground0001", "wRace0000000001"]
+    ["wClass000000001", "wBackground0001", "wRace0000000001", "wRaceNew0000001"]
   );
-  assert.equal(plan.itemEntries, 3);
+  assert.equal(plan.itemEntries, 4);
   assert.deepEqual(
     plan.actors.map((entry) => [entry.actorId, entry.updates.length]),
     [["aCharacter00001", 1]]
@@ -161,7 +180,8 @@ test("on the minimal 0.2.5 world, the plan covers world items, actor items and u
     plan.tokens.map((entry) => entry.tokenId),
     ["tUnlinked000001"]
   );
-  assert.equal(plan.entries, 5);
+  assert.equal(plan.entries, 6);
+  assert.equal(countWrites(plan), 6);
 });
 
 test("on the minimal 0.2.5 world, the weapon's unrelated field and the migrated race are untouched", () => {
@@ -176,28 +196,44 @@ test("on the minimal 0.2.5 world, the weapon's unrelated field and the migrated 
 });
 
 // ── Generic checks on every fixture present ────────────────────────
+/** A copy of a world whose origin sources went through migrateData(), as Foundry holds them in memory. */
+function asLoadedInMemory(world) {
+  const copy = structuredClone(world);
+  for (const item of allItemSources(copy)) {
+    if (["race", "class", "background"].includes(item.type)) migrateOriginSystemSource(item.system);
+  }
+  return copy;
+}
+
 for (const name of FIXTURE_NAMES) {
   const original = loadFixture(name);
   if (!original) continue;
+  const isOrigin = (item) => ["race", "class", "background"].includes(item.type);
+  const entryCounts = (world) =>
+    allItemSources(world)
+      .filter(isOrigin)
+      .map((item) => (item.system?.[CURRENT_KEY] ?? item.system?.[LEGACY_KEY] ?? []).length);
 
-  test(`${name}: after the migration no origin item keeps the legacy key and no entry is lost`, () => {
-    const isOrigin = (item) => ["race", "class", "background"].includes(item.type);
-    const entriesBefore = allItemSources(original)
-      .filter((item) => isOrigin(item) && Array.isArray(item.system?.[LEGACY_KEY]))
-      .reduce((sum, item) => sum + item.system[LEGACY_KEY].length, 0);
-    const world = applyPlan(structuredClone(original), planWorldStep(step, original));
-    const origins = allItemSources(world).filter(isOrigin);
-    for (const item of origins) assert.equal(LEGACY_KEY in (item.system ?? {}), false, item.name);
-    const migrated = planWorldStep(step, original).entries;
-    assert.equal(migrated, entriesBefore);
+  test(`${name}: M1: planning from in-memory (already migrated) sources cleans the stored data`, () => {
+    const stored = structuredClone(original);
+    const world = applyPlan(stored, planWorldStep(step, asLoadedInMemory(original)));
+    for (const item of allItemSources(world).filter(isOrigin)) {
+      assert.equal(LEGACY_KEY in (item.system ?? {}), false, item.name);
+      assert.ok(Array.isArray(item.system[CURRENT_KEY]), item.name);
+    }
   });
 
-  test(`${name}: a second run plans nothing (idempotent)`, () => {
-    const world = applyPlan(structuredClone(original), planWorldStep(step, original));
-    const second = planWorldStep(step, world);
-    assert.deepEqual(
-      [second.items.length, second.actors.length, second.tokens.length, second.entries],
-      [0, 0, 0, 0]
+  test(`${name}: after the migration no once-per-round entry is lost`, () => {
+    const world = applyPlan(
+      structuredClone(original),
+      planWorldStep(step, asLoadedInMemory(original))
     );
+    assert.deepEqual(entryCounts(world), entryCounts(asLoadedInMemory(original)));
+  });
+
+  test(`${name}: a second run changes no data (idempotent)`, () => {
+    const once = applyPlan(structuredClone(original), planWorldStep(step, original));
+    const twice = applyPlan(structuredClone(once), planWorldStep(step, once));
+    assert.deepEqual(twice, once);
   });
 }

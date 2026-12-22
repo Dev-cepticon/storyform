@@ -41,16 +41,23 @@ export function migrateOriginSystemSource(system) {
 }
 
 /**
- * Plan the database update for one Item source (world, embedded or compendium).
- * @param {object} itemSource  Raw Item source as stored (`{ _id, type, system }`).
+ * Plan the database write for one Item source (world, embedded or compendium).
+ *
+ * Every race, class and background gets a write, whether or not its source still shows the legacy
+ * key: Foundry runs `migrateData()` on a source in place when it builds the document, so the
+ * in-memory source usually no longer shows `oncePerturn` even though the database still holds it
+ * (S1-06 review M1). Writing the current entries and deleting the legacy key (v13 `-=` update key)
+ * is harmless when the key is already gone, and leaves the database clean either way.
+ *
+ * @param {object} itemSource  Item source (`{ _id, type, system }`), raw or already migrated.
  * @returns {{update: object, entries: number}|null}  The update (with `_id`, the new field and a
- *   `-=` deletion of the legacy key) and the number of entries it carries; `null` when the item
- *   needs nothing.
+ *   `-=` deletion of the legacy key) and the number of entries it carries; `null` for items that
+ *   are not origins.
  */
 export function planItemUpdate(itemSource) {
-  const system = itemSource?.system;
   if (!ORIGIN_TYPES.includes(itemSource?.type)) return null;
-  if (!system || typeof system !== "object" || !(LEGACY_KEY in system)) return null;
+  const system =
+    itemSource.system && typeof itemSource.system === "object" ? itemSource.system : {};
   const entries = mergedEntries(system);
   return {
     update: {
