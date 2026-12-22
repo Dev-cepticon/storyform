@@ -8,8 +8,8 @@ Thumbs.db
 
 # Foundry specific
 node_modules/
-package-lock.json
 *.log
+.eslintcache
 
 rules/
 planning/
