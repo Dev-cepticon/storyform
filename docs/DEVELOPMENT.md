@@ -27,7 +27,7 @@ npm run watch   # rebuilds storyform.css on every LESS save (Ctrl+C to stop)
 | ---------------------- | ------------------------------------------------------------------------------------ |
 | `npm run lint`         | ESLint on all JavaScript. Errors block a commit; warnings are the existing backlog.  |
 | `npm run validate`     | Foundry-free checks: manifest fields and paths, template paths in code and partials. |
-| `npm test`             | Unit tests (`node --test`).                                                          |
+| `npm test`             | Unit tests (`node --test "tests/**/*.test.mjs"`; pass a glob, not a folder path).    |
 | `npm run format:check` | Reports files Prettier would change.                                                 |
 
 ## 4. Releases

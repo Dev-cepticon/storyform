@@ -76,11 +76,11 @@ export const RULES = Object.freeze({
   dcMax: 30,
   /** Each attack after the first in a turn adds this to the DC (file 04: +2, +4). */
   attackPenaltyStep: 2,
-  /** Index of the last attack allowed in a turn (0-based; file 04 lists three). */
+  /** Attack index whose penalty is the largest (third attack, +4; file 04). Later ones are clamped. */
   maxAttackIndex: 2,
   /**
-   * Largest total Difficulty added to a DC (R-12: +5). The v0.1.2 rules text (file 03) also
-   * bounds the total at −5; the rules module clamps both sides (owner to confirm the −5 side).
+   * Largest total Difficulty added to a DC, either direction (R-12: +5; file 03 also bounds the
+   * total at −5). The multi-attack penalty sits on top of this cap (R-44).
    */
   difficultyCap: 5,
   /** Optional Skill Based Criticals: a margin larger than this is a critical (file 10, R-13). */

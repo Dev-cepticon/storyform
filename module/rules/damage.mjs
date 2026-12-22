@@ -4,20 +4,10 @@
  * Unit-tested in tests/unit/rules-damage.test.mjs.
  */
 import { RULES } from "../constants.mjs";
+import { assertNonNegativeInteger } from "./assert.mjs";
 
 /** Matches one dice term such as "2d6" in a damage formula. */
 const DICE_TERM = /(\d*)d(\d+)/gi;
-
-/**
- * Throw unless `value` is a non-negative integer.
- * @param {string} name
- * @param {*} value
- * @throws {TypeError|RangeError}
- */
-function assertNonNegativeInteger(name, value) {
-  if (!Number.isInteger(value)) throw new TypeError(`${name} must be an integer, got ${value}`);
-  if (value < 0) throw new RangeError(`${name} cannot be negative, got ${value}`);
-}
 
 /**
  * Damage left after the target's DR (file 04; R-10: DR is armor DR plus innate race DR).
@@ -47,7 +37,7 @@ export function damageAfterDR(damage, dr, { isPiercing = false } = {}) {
  * @param {number} [options.heroDice=0]  Sum of Hero Dice added to the damage roll.
  * @returns {number}
  */
-export function critDamage(rolledTotal, { isCritical = false, heroDice = 0 } = {}) {
+export function damageBeforeDR(rolledTotal, { isCritical = false, heroDice = 0 } = {}) {
   assertNonNegativeInteger("rolledTotal", rolledTotal);
   assertNonNegativeInteger("heroDice", heroDice);
   const multiplier = isCritical ? RULES.critDamageMultiplier : 1;
@@ -66,7 +56,7 @@ export function critDamage(rolledTotal, { isCritical = false, heroDice = 0 } = {
  * @returns {number}
  */
 export function attackDamage({ rolledTotal, dr, isCritical = false, heroDice = 0, isPiercing = false }) {
-  return damageAfterDR(critDamage(rolledTotal, { isCritical, heroDice }), dr, { isPiercing });
+  return damageAfterDR(damageBeforeDR(rolledTotal, { isCritical, heroDice }), dr, { isPiercing });
 }
 
 /**

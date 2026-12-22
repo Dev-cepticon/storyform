@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   addDamageDie,
   attackDamage,
-  critDamage,
+  damageBeforeDR,
   damageAfterDR
 } from "../../module/rules/index.mjs";
 
@@ -29,12 +29,12 @@ test("R-10: when damage or DR is negative or fractional, then damageAfterDR thro
 });
 
 test("R-20: when a hit is critical, then the rolled total is doubled before DR", () => {
-  assert.equal(critDamage(5, { isCritical: true }), 10);
+  assert.equal(damageBeforeDR(5, { isCritical: true }), 10);
   assert.equal(attackDamage({ rolledTotal: 5, dr: 3, isCritical: true }), 7);
 });
 
 test("R-20 + R-08: when Hero Dice boost critical damage, then they are added after doubling", () => {
-  assert.equal(critDamage(5, { isCritical: true, heroDice: 4 }), 14);
+  assert.equal(damageBeforeDR(5, { isCritical: true, heroDice: 4 }), 14);
   assert.equal(attackDamage({ rolledTotal: 5, dr: 2, isCritical: true, heroDice: 4 }), 12);
 });
 

@@ -4,6 +4,7 @@
  * sheets or rolls yet (S1-07/S1-08 and later stories call into it).
  */
 import { RULES } from "../constants.mjs";
+import { assertInteger, sumIntegers } from "./assert.mjs";
 
 /** Outcome values returned by {@link resolveOutcome}. */
 export const OUTCOMES = Object.freeze({
@@ -17,66 +18,64 @@ export const OUTCOMES = Object.freeze({
 export const SUCCESS_COMPARATORS = Object.freeze(["gt", "gte"]);
 
 /**
- * Throw unless `value` is an integer.
- * @param {string} name   Parameter name, for the error message.
- * @param {*} value
- * @throws {TypeError}
- */
-function assertInteger(name, value) {
-  if (!Number.isInteger(value)) throw new TypeError(`${name} must be an integer, got ${value}`);
-}
-
-/**
- * Sum Difficulty modifiers and clamp the total to the cap (R-12: they stack, at most +5).
- * The rules text (file 03) also bounds the negative side at −5; R-12 itself only names +5.
+ * Sum Difficulty modifiers and clamp the total to ±5 (R-12 caps it at +5; the rules text,
+ * file 03, bounds the negative side at −5 as well).
  * @param {number|number[]} difficulties  One Difficulty or a list of them (+ harder, − easier).
  * @returns {number} The clamped total Difficulty.
  * @throws {TypeError} If any entry is not an integer.
  */
 export function totalDifficulty(difficulties = 0) {
   const list = Array.isArray(difficulties) ? difficulties : [difficulties];
-  let sum = 0;
-  for (const difficulty of list) {
-    assertInteger("difficulty", difficulty);
-    sum += difficulty;
-  }
+  const sum = sumIntegers("difficulty", list);
   return Math.max(-RULES.difficultyCap, Math.min(RULES.difficultyCap, sum));
 }
 
 /**
  * DC added by the multi-attack penalty (file 04: second attack +2, third +4).
- * @param {number} attackIndex  0 for the first attack in the turn, 1 for the second, 2 for the third.
+ *
+ * R-44: free attacks (a Reaction, or an attack a perk grants at no action cost) do not count:
+ * they take no penalty and do not raise it for later attacks. Callers therefore pass the number
+ * of earlier **non-free** attacks this turn, and pass `isFree: true` for a free attack.
+ * Indexes past the third attack are clamped to the third attack's penalty (+4) as a safety bound.
+ *
+ * @param {number} [attackIndex=0]  Earlier non-free attacks this turn (0 for the first attack).
+ * @param {object} [options]
+ * @param {boolean} [options.isFree=false]  This attack is free (R-44), so it takes no penalty.
  * @returns {number}
- * @throws {RangeError} If the index is negative or past the last attack the rules list.
+ * @throws {RangeError} If the index is negative.
  */
-export function attackPenalty(attackIndex = 0) {
+export function attackPenalty(attackIndex = 0, { isFree = false } = {}) {
   assertInteger("attackIndex", attackIndex);
-  if (attackIndex < 0 || attackIndex > RULES.maxAttackIndex) {
-    throw new RangeError(`attackIndex must be 0–${RULES.maxAttackIndex}, got ${attackIndex}`);
-  }
-  return attackIndex * RULES.attackPenaltyStep;
+  if (attackIndex < 0) throw new RangeError(`attackIndex cannot be negative, got ${attackIndex}`);
+  if (isFree) return 0;
+  return Math.min(attackIndex, RULES.maxAttackIndex) * RULES.attackPenaltyStep;
 }
 
 /**
  * The DC a roll must beat: base DC + capped Difficulty + other DC modifiers + multi-attack penalty.
  * All modifiers are DC changes, negative is easier (R-03). Only the GM's situational Difficulty
- * is capped (R-12); perk, Derp and status modifiers and the attack penalty are not.
+ * is capped (R-12); perk, Derp and status modifiers are not, and the multi-attack penalty sits
+ * on top of the cap (R-44).
  * @param {object} options
  * @param {number} options.baseDC                 Skill or ability DC (already floored).
  * @param {number|number[]} [options.difficulty=0] Situational Difficulty modifier(s) (R-12).
  * @param {number[]} [options.modifiers=[]]       Other DC modifiers (perks, Derps, statuses).
- * @param {number} [options.attackIndex=0]        Attack number in the turn, 0-based (file 04).
+ * @param {number} [options.attackIndex=0]        Earlier non-free attacks this turn (R-44).
+ * @param {boolean} [options.isFreeAttack=false]  A free attack takes no penalty (R-44).
  * @returns {number}
  * @example effectiveDC({ baseDC: 12, difficulty: [2, 5], attackIndex: 1 }) // 12 + 5 + 2 = 19
  */
-export function effectiveDC({ baseDC, difficulty = 0, modifiers = [], attackIndex = 0 }) {
+export function effectiveDC({
+  baseDC,
+  difficulty = 0,
+  modifiers = [],
+  attackIndex = 0,
+  isFreeAttack = false
+}) {
   assertInteger("baseDC", baseDC);
-  let otherModifiers = 0;
-  for (const modifier of modifiers) {
-    assertInteger("modifier", modifier);
-    otherModifiers += modifier;
-  }
-  return baseDC + totalDifficulty(difficulty) + otherModifiers + attackPenalty(attackIndex);
+  const otherModifiers = sumIntegers("modifier", modifiers);
+  const penalty = attackPenalty(attackIndex, { isFree: isFreeAttack });
+  return baseDC + totalDifficulty(difficulty) + otherModifiers + penalty;
 }
 
 /**
@@ -87,8 +86,7 @@ export function effectiveDC({ baseDC, difficulty = 0, modifiers = [], attackInde
  */
 export function averageDC(dcs) {
   if (!Array.isArray(dcs) || dcs.length === 0) throw new RangeError("averageDC needs at least one DC");
-  for (const dc of dcs) assertInteger("dc", dc);
-  return Math.floor(dcs.reduce((sum, dc) => sum + dc, 0) / dcs.length);
+  return Math.floor(sumIntegers("dc", dcs) / dcs.length);
 }
 
 /**
@@ -113,8 +111,9 @@ export function beatsDC(total, dc, comparator = RULES.successComparator) {
  *   total is compared normally; beating the DC is a full success.
  * - R-08: Hero Dice add to the total and may be added before or after seeing the d20.
  * - R-07: ability checks use the same function with the ability DC.
- * - Optional "Skill Based Criticals" (file 10; non-combat only, R-13): beating the DC by more
- *   than 5 is a critical, missing it by more than 5 a fumble. The caller decides when it applies.
+ * - Optional "Skill Based Criticals" (file 10): beating the DC by more than 5 is a critical,
+ *   missing it by more than 5 a fumble. R-13 limits it to non-combat checks, so attack rolls
+ *   must pass `skillBasedCriticals: false` even when the world setting is on.
  *
  * @param {object} options
  * @param {number} options.natural              The natural d20 result, 1–20.

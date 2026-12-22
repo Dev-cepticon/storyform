@@ -4,30 +4,7 @@
  * Data models call into it from S1-07/S1-08; it never reads or writes documents.
  */
 import { RULES } from "../constants.mjs";
-
-/**
- * Throw unless `value` is an integer.
- * @param {string} name
- * @param {*} value
- * @throws {TypeError}
- */
-function assertInteger(name, value) {
-  if (!Number.isInteger(value)) throw new TypeError(`${name} must be an integer, got ${value}`);
-}
-
-/**
- * Sum a list of integer modifiers.
- * @param {number[]} modifiers
- * @returns {number}
- */
-function sumModifiers(modifiers) {
-  let sum = 0;
-  for (const modifier of modifiers) {
-    assertInteger("modifier", modifier);
-    sum += modifier;
-  }
-  return sum;
-}
+import { assertInteger, sumIntegers } from "./assert.mjs";
 
 /**
  * Ability DC from a roll or entered value, with the rolled floor of 8 applied (R-05).
@@ -47,7 +24,7 @@ export function rolledAbilityDC(rolledDC) {
  * @returns {{dc: number, isBelowSoftFloor: boolean}}
  */
 export function abilityDC(rolledDC, raceModifiers = []) {
-  const dc = rolledAbilityDC(rolledDC) + sumModifiers(raceModifiers);
+  const dc = rolledAbilityDC(rolledDC) + sumIntegers("raceModifier", raceModifiers);
   return { dc, isBelowSoftFloor: dc < RULES.abilitySoftFloor };
 }
 
@@ -89,7 +66,7 @@ export function skillPointCost(boughtDC) {
  * @returns {number}
  */
 export function skillDC(boughtDC, modifiers = []) {
-  return Math.max(RULES.skillAbsoluteFloor, boughtSkillDC(boughtDC) + sumModifiers(modifiers));
+  return Math.max(RULES.skillAbsoluteFloor, boughtSkillDC(boughtDC) + sumIntegers("modifier", modifiers));
 }
 
 /**

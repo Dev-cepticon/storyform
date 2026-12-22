@@ -25,8 +25,8 @@ test("R-08 optional setting: when the world cap is 7, then the pool can grow to 
 });
 
 test("R-08: when spending Hero Dice the pool holds, then the pool goes down by the cost", () => {
-  assert.equal(spendHeroDice(5, 2), 3);
-  assert.equal(spendHeroDice(1, 1), 0);
+  assert.deepEqual(spendHeroDice(5, 2), { value: 3, spent: 2 });
+  assert.deepEqual(spendHeroDice(1, 1), { value: 0, spent: 1 });
 });
 
 test("R-08 / file 04: when the cost is more than the pool or below 1, then spending is refused", () => {

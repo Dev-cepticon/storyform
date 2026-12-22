@@ -3,20 +3,10 @@
  * they may boost. No Foundry globals; unit-tested in tests/unit/rules-hero-dice.test.mjs.
  */
 import { RULES } from "../constants.mjs";
+import { assertNonNegativeInteger } from "./assert.mjs";
 
 /** Roll kinds Hero Dice may boost (R-08: checks, attacks, damage and healing; not initiative). */
 export const BOOSTABLE_ROLLS = Object.freeze(["check", "attack", "damage", "healing"]);
-
-/**
- * Throw unless `value` is a non-negative integer.
- * @param {string} name
- * @param {*} value
- * @throws {TypeError|RangeError}
- */
-function assertNonNegativeInteger(name, value) {
-  if (!Number.isInteger(value)) throw new TypeError(`${name} must be an integer, got ${value}`);
-  if (value < 0) throw new RangeError(`${name} cannot be negative, got ${value}`);
-}
 
 /**
  * Add Hero Dice to a pool, up to the cap; dice past the cap are lost (R-08). Used for the
@@ -51,14 +41,14 @@ export function canSpendHeroDice(current, cost) {
  * Spend Hero Dice from a pool (a Boost or a Hero Dice Ability; file 04: cost is at least 1).
  * @param {number} current
  * @param {number} cost
- * @returns {number} The new pool value.
+ * @returns {{value: number, spent: number}} The new pool value and the dice spent.
  * @throws {RangeError} If the cost is below 1 or more than the pool holds.
  */
 export function spendHeroDice(current, cost) {
   if (!canSpendHeroDice(current, cost)) {
     throw new RangeError(`Cannot spend ${cost} Hero Dice from a pool of ${current}`);
   }
-  return current - cost;
+  return { value: current - cost, spent: cost };
 }
 
 /**

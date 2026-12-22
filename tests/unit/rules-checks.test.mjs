@@ -126,7 +126,7 @@ test("R-12: when favourable modifiers stack, then they sum (high ground −2 and
   assert.equal(totalDifficulty([-2, -2]), -4);
 });
 
-test("R-12 (file 03 text, owner to confirm): when Difficulty totals below −5, then it is clamped at −5", () => {
+test("R-12 / file 03: when Difficulty totals below −5, then it is clamped at −5", () => {
   assert.equal(totalDifficulty([-5, -2, -2]), -5);
 });
 
@@ -141,8 +141,8 @@ test("R-12 + R-03: when the DC has cover and a perk, then only the Difficulty is
   assert.equal(effectiveDC({ baseDC: 12, difficulty: [5, 2], modifiers: [-2] }), 15);
 });
 
-// ── Multi-attack penalty (file 04, R-13) ───────────────────────────
-test("R-13: when attacking several times in a turn, then the DC rises by +0, +2, +4", () => {
+// ── Multi-attack penalty (file 04 / R-13, R-44) ────────────────────
+test("file 04 / R-13: when attacking several times in a turn, then the DC rises by +0, +2, +4", () => {
   assert.deepEqual(
     [0, 1, 2].map((index) => attackPenalty(index)),
     [0, 2, 4]
@@ -150,11 +150,27 @@ test("R-13: when attacking several times in a turn, then the DC rises by +0, +2,
   assert.equal(effectiveDC({ baseDC: 11, attackIndex: 2 }), 15);
 });
 
-test("R-13: when the attack index is past the third attack or negative, then attackPenalty throws", () => {
-  assert.throws(() => attackPenalty(3), RangeError);
+test("file 04: when the attack index is past the third attack, then the penalty is clamped at +4", () => {
+  assert.equal(attackPenalty(3), 4);
+  assert.equal(attackPenalty(5), 4);
+});
+
+test("file 04: when the attack index is negative, then attackPenalty throws", () => {
   assert.throws(() => attackPenalty(-1), RangeError);
 });
 
-test("R-12 + R-13: when the multi-attack penalty and Difficulty combine, then the penalty is not capped", () => {
+test("R-44: when the multi-attack penalty and Difficulty combine, then the penalty sits on top of the cap", () => {
+  // Heavy cover +5 (capped) plus the third attack's +4: DC 10 becomes 19, not 15.
   assert.equal(effectiveDC({ baseDC: 10, difficulty: 5, attackIndex: 2 }), 19);
+});
+
+test("R-44: when an attack is free (Reaction or perk), then it takes no multi-attack penalty", () => {
+  assert.equal(attackPenalty(2, { isFree: true }), 0);
+  assert.equal(effectiveDC({ baseDC: 12, attackIndex: 2, isFreeAttack: true }), 12);
+});
+
+test("R-44: when a free attack came earlier in the turn, then it does not raise later attacks' penalty", () => {
+  // Turn: attack (index 0), free Reaction attack (not counted), attack → still the second attack.
+  const nonFreeAttacksBefore = 1;
+  assert.equal(attackPenalty(nonFreeAttacksBefore), 2);
 });
