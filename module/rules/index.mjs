@@ -10,3 +10,4 @@ export * from "./checks.mjs";
 export * from "./character.mjs";
 export * from "./damage.mjs";
 export * from "./hero-dice.mjs";
+export * from "./modifiers.mjs";

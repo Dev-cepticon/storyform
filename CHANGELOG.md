@@ -41,9 +41,15 @@ How to add an entry:
   looks the same on every computer. (S1-11)
 - A visible focus outline when you move through a sheet with the keyboard.
   (S1-11)
+- Active Effects can change a character's or NPC's DCs, Speed, actions,
+  Reactions and Hero Dice through `system.mod.*` change keys (see
+  `docs/ACTIVE_EFFECTS.md`). Character Speed already follows them; rolls will
+  use the DC changes in a later release. (S1-07)
 
 ### Changed
 
+- Skill DCs lowered by class and background modifiers now stop at 5, the
+  lowest a skill can go. (S1-07)
 - Labels for abilities, skills, sizes and NPC stances now follow the user's
   language at display time. Modules can add to these lists while Foundry
   starts up. (S1-04)
