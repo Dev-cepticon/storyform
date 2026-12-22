@@ -45,7 +45,9 @@ npm test
 
 🔶 **First live run — PO** (the team runs these on Linux, not Windows). **Fallback:** if any command fails, copy the last 20 lines of its output into the results and carry on with block C. Foundry doesn't need these commands; it uses the committed `storyform.css`.
 
-## B · Push, turn on CI, protect `main` (10 min) · S1-03
+## B · Push, see CI green, then protect `main` (10 min) · S1-03
+
+Do these in order. **Protect `main` only after the first CI run is green.**
 
 ```powershell
 gh auth refresh -s workflow
@@ -53,17 +55,18 @@ git push origin dev
 gh run list --limit 3
 ```
 
-`gh auth refresh -s workflow` opens a browser page once to approve the extra `workflow` permission. GitHub rejects a push that adds a workflow file (`.github/workflows/ci.yml`) without it. If `git push` still says it was refused because of a workflow, run `gh auth setup-git` and push again.
-
-1. On github.com, open the repo → **Actions**. If GitHub asks, click **"I understand my workflows, go ahead and enable them"**.
-2. Open the newest **CI** run for `dev`. Wait for it to finish (about 2 minutes).
-3. **Settings → Rules → Rulesets → New ruleset → New branch ruleset.** Use these settings:
+1. `gh auth refresh -s workflow` opens a browser page once to approve the extra `workflow` permission. GitHub rejects a push that adds a workflow file (`.github/workflows/ci.yml`) without it. If `git push` still says it was refused because of a workflow, run `gh auth setup-git` and push again.
+2. On github.com, open the repo → **Actions**. If GitHub asks, click **"I understand my workflows, go ahead and enable them"**. If no run for `dev` appears within a minute (Actions was off during the push), click **CI → Run workflow → Branch: dev → Run workflow**.
+3. Open the newest **CI** run for `dev` and wait for it to finish (about 2 minutes). `gh run list --limit 3` shows the same.
+4. **Only if it's green:** **Settings → Rules → Rulesets → New ruleset → New branch ruleset.** Use these settings:
    - Name: `protect-main`
    - Enforcement: **Active**
    - Target branches: **Add target → Include by pattern** → `main`
    - Tick **Restrict deletions** and **Block force pushes**.
-   - Tick **Require status checks to pass** → **Add checks** → type `Lint, build, validate, test` and pick it. Leave **Require a pull request** unticked (you still merge releases yourself).
+   - Tick **Require status checks to pass** → **Add checks** → type `Lint, build, validate, test` and pick it. Leave **Require a pull request** unticked.
    - Click **Create**.
+
+**From now on, releases fast-forward `main`.** With this ruleset, the `git merge --no-ff dev` we used for 0.2.6 would be rejected, because it creates a new commit CI hasn't checked. The next release goes: push `dev` → CI green → `git switch main` → `git merge --ff-only dev` → tag → `git push origin main vX.Y.Z`. `docs/RELEASING.md` step 4 has the details. Nothing to merge back afterwards.
 
 | ✓   | Check                         | Expected                                                                                                                        |
 | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -71,9 +74,9 @@ gh run list --limit 3
 |     | `git push origin dev`         | Pushes with no rejection                                                                                                        |
 |     | `gh run list --limit 3`       | The newest run is on `dev`, then shows **completed / success**                                                                  |
 |     | The Actions run page          | The job **Lint, build, validate, test** has a green tick, including the step "Committed storyform.css matches the LESS sources" |
-|     | The ruleset list              | `protect-main` is **Active** on `main`                                                                                          |
+|     | The ruleset list              | `protect-main` is **Active** on `main` (created after the green run)                                                            |
 
-🔶 **First live run — PO** (the workflow has never run on GitHub). **Fallback:** if the run is red, copy the run's URL and the name of the failing step into the results, and **don't create the ruleset yet** (a required check that fails would block your next release merge). Kwame fixes it, and the ruleset moves to Session 2.
+🔶 **First live run — PO** (the workflow has never run on GitHub). **Fallback:** if the run is red, copy the run's URL and the name of the failing step into the results, and **don't create the ruleset yet**. A required check that fails would block the next release. Kwame fixes it, and the ruleset moves to Session 2.
 
 ## C · World, fixtures and E04 smoke test (5 min) · S1-04
 
