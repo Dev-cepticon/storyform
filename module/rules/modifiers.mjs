@@ -121,7 +121,7 @@ export function getModifier(tree, path) {
 /**
  * Collect pipeline changes from Active Effects (Foundry's `actor.appliedEffects`, or plain objects
  * of the same shape). Only changes whose key is `system.mod.<known target>` are kept.
- * @param {Iterable<{id?: string, name?: string, changes?: Array<{key: string, value: *}>}>} effects
+ * @param {Iterable<{uuid?: string, id?: string, name?: string, changes?: Array<{key: string, value: *}>}>} effects
  * @returns {Array<{target: string, value: *, sourceId: string|null, label: string}>}
  */
 export function changesFromEffects(effects = []) {
@@ -130,7 +130,10 @@ export function changesFromEffects(effects = []) {
     for (const change of effect?.changes ?? []) {
       const target = targetFromChangeKey(change?.key);
       if (!target) continue;
-      changes.push({ target, value: change.value, sourceId: effect.id ?? null, label: effect.name ?? "" });
+      // uuid, not id: with legacyTransferral off, applied effects come from the actor and from
+      // several items, and ids are only unique per parent (S1-07 review F1).
+      const sourceId = effect.uuid ?? effect.id ?? null;
+      changes.push({ target, value: change.value, sourceId, label: effect.name ?? "" });
     }
   }
   return changes;
@@ -215,8 +218,9 @@ export function dcTargetsForCheck({ ability, skill, isAttack = false, isRanged =
  * The DC change an actor's own modifiers add to one of its checks.
  *
  * Sums every matching target, but counts each source at most once (SCHEMA.md §8: one status
- * applies at most once to a given check). When one source matches several targets, its value with
- * the largest magnitude is used. Changes without a source id are counted individually.
+ * applies at most once to a given check). Within one target, a source's changes are summed first,
+ * matching the tree (S1-07 review F2); then, when one source matches several targets, its total
+ * with the largest magnitude is used. Changes without a source id are counted individually.
  * Not included: the GM's Difficulty (capped, R-12), the multi-attack penalty (on top, R-44) and
  * the target's `dc.againstTarget` (read from the target at roll time).
  *
@@ -228,13 +232,20 @@ export function checkDCModifier(tree, check) {
   const bySource = new Map();
   const reasons = [];
   for (const target of dcTargetsForCheck(check)) {
+    // Sum each source's changes on this target first.
+    const perTarget = new Map();
     for (const source of tree.sources?.[target] ?? []) {
       if (source.id === null) {
         reasons.push(source);
         continue;
       }
-      const previous = bySource.get(source.id);
-      if (!previous || Math.abs(source.value) > Math.abs(previous.value)) bySource.set(source.id, source);
+      const sum = perTarget.get(source.id);
+      perTarget.set(source.id, sum ? { ...sum, value: sum.value + source.value } : { ...source });
+    }
+    // Then keep each source's largest-magnitude target total.
+    for (const [id, total] of perTarget) {
+      const previous = bySource.get(id);
+      if (!previous || Math.abs(total.value) > Math.abs(previous.value)) bySource.set(id, total);
     }
   }
   reasons.push(...bySource.values());

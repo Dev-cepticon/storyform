@@ -196,3 +196,52 @@ test("when a Stunned-style −1 action applies, then 3 actions become 2; a set t
     0
   );
 });
+
+// ── S1-07 review follow-ups ────────────────────────────────────────
+test("F1: when effects carry a uuid, then the uuid is the source, so two items' effects never merge", () => {
+  const changes = changesFromEffects([
+    {
+      id: "same",
+      uuid: "Actor.a.Item.x.ActiveEffect.same",
+      name: "A",
+      changes: [{ key: "system.mod.dc.all", value: 1 }]
+    },
+    {
+      id: "same",
+      uuid: "Actor.a.Item.y.ActiveEffect.same",
+      name: "B",
+      changes: [{ key: "system.mod.dc.all", value: 1 }]
+    }
+  ]);
+  assert.deepEqual(
+    changes.map((change) => change.sourceId),
+    ["Actor.a.Item.x.ActiveEffect.same", "Actor.a.Item.y.ActiveEffect.same"]
+  );
+  assert.equal(checkDCModifier(buildModifierTree(changes).tree, { ability: "int" }).total, 2);
+});
+
+test("F1: when an effect has no uuid, then its id is used", () => {
+  assert.equal(
+    changesFromEffects([{ id: "e1", changes: [{ key: "system.mod.dc.all", value: 1 }] }])[0]
+      .sourceId,
+    "e1"
+  );
+});
+
+test("F2: when one effect has two changes on the same target, then they add, in the tree and on the check", () => {
+  const mod = tree(
+    { target: "dc.physical", value: 2, sourceId: "e" },
+    { target: "dc.physical", value: 2, sourceId: "e" }
+  );
+  assert.equal(mod.dc.physical, 4);
+  assert.equal(checkDCModifier(mod, { skill: "melee" }).total, 4);
+});
+
+test("F2: when one effect sums +4 on physical and +2 on ranged, then a Shooting check takes +4 once", () => {
+  const mod = tree(
+    { target: "dc.physical", value: 2, sourceId: "e" },
+    { target: "dc.physical", value: 2, sourceId: "e" },
+    { target: "dc.ranged", value: 2, sourceId: "e" }
+  );
+  assert.equal(checkDCModifier(mod, { skill: "shooting", isAttack: true }).total, 4);
+});

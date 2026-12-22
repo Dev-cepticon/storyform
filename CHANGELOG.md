@@ -44,7 +44,7 @@ How to add an entry:
 - Active Effects can change a character's or NPC's DCs, Speed, actions,
   Reactions and Hero Dice through `system.mod.*` change keys (see
   `docs/ACTIVE_EFFECTS.md`). Character Speed already follows them; rolls will
-  use the DC changes in a later release. (S1-07)
+  use the DC changes in a later release. NPC Speed doesn't follow them yet. (S1-07)
 - For developers: a registry of every weapon and armor property (31 and 28)
   and every status effect (18), with stable keys and English names, available
   as `CONFIG.STORYFORM.properties` and `CONFIG.STORYFORM.statuses`. Nothing
@@ -57,6 +57,11 @@ How to add an entry:
 
 - Skill DCs lowered by class and background modifiers now stop at 5, the
   lowest a skill can go. (S1-07)
+- Skill points are now counted from each ability DC **after** race
+  modifiers, as the rules say. A race that lowers an ability DC gives more
+  points; one that raises it gives fewer. Some existing characters may now show
+  an overspent warning, which names the race. Nothing in their data changes.
+  (S1-08)
 - Labels for abilities, skills, sizes and NPC stances now follow the user's
   language at display time. Modules can add to these lists while Foundry
   starts up. (S1-04)
