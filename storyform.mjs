@@ -30,6 +30,7 @@ import { rollSkill, rollAttack, rollAbilityCheck }
 import { log } from "./module/utility/utility.mjs";
 import { registerSystemConfig } from "./module/config.mjs";
 import { registerSettings } from "./module/settings.mjs";
+import { migrateWorld, migrateWorldIfNeeded } from "./module/migrations/runner.mjs";
 import { ACTOR_TYPES, ITEM_TYPES } from "./module/constants.mjs";
 
 // ── Initialization Hook ────────────────────────────────────
@@ -119,13 +120,15 @@ Hooks.once("ready", async () => {
   game.storyform = {
     rollSkill,
     rollAttack,
-    rollAbilityCheck
+    rollAbilityCheck,
+    migrateWorld
   };
   log("Global API exposed to game.storyform");
 
   if (!game.user.isGM) return;
   log("Performing GM-only setup routines...");
-  // GM-only setup goes here
+  // Data migrations (E07): runs only for the active GM and only when schemaVersion is behind.
+  await migrateWorldIfNeeded();
 
 });
 

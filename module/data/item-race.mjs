@@ -1,9 +1,20 @@
 import { buildOriginSchema } from "./shared-schema.mjs";
+import { migrateOriginSystemSource } from "../migrations/once-per-round.mjs";
 import { SIZE_KEYS } from "../constants.mjs";
 //import { log } from "../utility/utility.mjs";
 
 
 export default class RaceData extends foundry.abstract.TypeDataModel {
+
+  /**
+   * Read-time migration: move 0.2.x `oncePerturn` entries to `oncePerRound` (S1-06), so documents
+   * the world migration can't reach (locked compendia, imports) still load correctly.
+   * @override
+   */
+  static migrateData(source) {
+    migrateOriginSystemSource(source);
+    return super.migrateData(source);
+  }
 
   /** @override */
   static defineSchema() {

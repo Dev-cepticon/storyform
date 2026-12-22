@@ -17,6 +17,16 @@ How to add an entry:
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- **Back up your world first.** The first time a GM opens a world with this
+  version, Storyform asks whether to update the world's data. Choose
+  **Update now** to update it once and see a summary of what changed (don't
+  close or reload the world until the summary appears), or **Not now** to
+  leave the world unchanged and be asked again next time.
+  Locked compendiums are skipped but keep working; unlock them and run
+  `game.storyform.migrateWorld()` as GM to update them. (S1-06)
+
 ### Added
 
 - A "Debug logging" option in Game Settings (per user, off by default) for
@@ -40,6 +50,9 @@ How to add an entry:
 - Easier-to-read text: body text is slightly larger (14px, labels 12px), and
   grey hint text, success/failure colours and control outlines meet
   accessibility contrast levels. (S1-11)
+- Once-per-round abilities on races, classes and backgrounds are now stored
+  under a new name that matches the rules ("once per round", not "once per
+  turn"). Existing abilities are moved automatically; nothing is lost. (S1-06)
 
 ### Fixed
 

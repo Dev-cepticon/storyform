@@ -43,7 +43,7 @@
  *   is in a public repo.
  *
  * Field names match the 0.2.5 data models in module/data/*.mjs exactly
- * (including the legacy `oncePerturn` key, which stays until the E07 migration).
+ * (`oncePerRound` since schema version 1, S1-06; 0.2.x stored it as `oncePerturn`).
  * Notifications are plain English on purpose: this is a test tool, not system UI.
  */
 (async () => {
@@ -148,7 +148,7 @@
           { skill: "perception", modifier: -1, type: "related" }
         ],
         // Two entries so H3 (S0-06) can prove the list survives an unrelated edit.
-        oncePerturn: [
+        oncePerRound: [
           { name: "SF-QA Once A", cost: 0, description: "Placeholder once-per-turn effect A." },
           { name: "SF-QA Once B", cost: 0, description: "Placeholder once-per-turn effect B." }
         ],
@@ -169,7 +169,7 @@
           { skill: "stealth", modifier: -2, type: "base" },
           { skill: "charm", modifier: -1, type: "related" }
         ],
-        oncePerturn: [
+        oncePerRound: [
           { name: "SF-QA Background Once", cost: 0, description: "Placeholder once-per-turn effect." }
         ],
         heroDiceAbilities: []
@@ -198,7 +198,7 @@
           { ability: "int", modifier: -1 }
         ],
         skillModifiers: [],
-        oncePerturn: [{ name: "SF-QA Race Once", cost: 0, description: "Placeholder once-per-turn effect." }],
+        oncePerRound: [{ name: "SF-QA Race Once", cost: 0, description: "Placeholder once-per-turn effect." }],
         heroDiceAbilities: []
       }
     },
@@ -226,7 +226,7 @@
           { ability: "int", modifier: -1 }
         ],
         skillModifiers: [],
-        oncePerturn: [],
+        oncePerRound: [],
         heroDiceAbilities: []
       }
     },

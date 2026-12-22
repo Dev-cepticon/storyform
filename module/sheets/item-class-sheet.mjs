@@ -65,7 +65,7 @@ export default class StoryformClassSheet
   // ── Actions ───────────────────────────────────────────────
 
   /**
-   * Add an empty Once per Round action to `system.oncePerturn`.
+   * Add an empty Once per Round action to `system.oncePerRound`.
    * The field is an ArrayField, so the whole array is cloned and written back.
    * TODO(E40): move to the shared item base sheet with a generic array action.
    * @this {StoryformClassSheet}
@@ -73,13 +73,13 @@ export default class StoryformClassSheet
    * @param {HTMLElement} target   The clicked [data-action] element.
    */
   static async _onAddAction(event, target) {
-    const actions = foundry.utils.deepClone(this.item.system.oncePerturn);
+    const actions = foundry.utils.deepClone(this.item.system.oncePerRound);
     actions.push({ name: "", cost: 0, description: "" });
-    await this.item.update({ "system.oncePerturn": actions });
+    await this.item.update({ "system.oncePerRound": actions });
   }
 
   /**
-   * Remove the Once per Round action at `data-index` from `system.oncePerturn`.
+   * Remove the Once per Round action at `data-index` from `system.oncePerRound`.
    * @this {StoryformClassSheet}
    * @param {PointerEvent} event   The originating click event.
    * @param {HTMLElement} target   The clicked [data-action] element (carries data-index).
@@ -88,9 +88,9 @@ export default class StoryformClassSheet
     const index = Number(target.dataset.index);
     // splice(NaN, 1) would delete entry 0, so ignore a missing index.
     if (!Number.isInteger(index)) return;
-    const actions = foundry.utils.deepClone(this.item.system.oncePerturn);
+    const actions = foundry.utils.deepClone(this.item.system.oncePerRound);
     actions.splice(index, 1);
-    await this.item.update({ "system.oncePerturn": actions });
+    await this.item.update({ "system.oncePerRound": actions });
   }
 
   static async _onAddSkillMod(event, target) {
