@@ -76,10 +76,17 @@ export const RULES = Object.freeze({
   dcMax: 30,
   /** Each attack after the first in a turn adds this to the DC (file 04: +2, +4). */
   attackPenaltyStep: 2,
-  /** Index of the last attack allowed in a turn (0-based; file 04 lists three). */
+  /** Attack index whose penalty is the largest (third attack, +4; file 04). Later ones are clamped. */
   maxAttackIndex: 2,
-  /** Largest Difficulty modifier, either direction (R-12). */
+  /**
+   * Largest total Difficulty added to a DC, either direction (R-12: +5; file 03 also bounds the
+   * total at −5). The multi-attack penalty sits on top of this cap (R-44).
+   */
   difficultyCap: 5,
+  /** Optional Skill Based Criticals: a margin larger than this is a critical (file 10, R-13). */
+  skillCritMargin: 5,
+  /** A critical hit doubles the rolled damage total before DR (R-20). */
+  critDamageMultiplier: 2,
   /** Actions per turn (file 04, R-13). */
   actionsPerTurn: 3,
   /** Hero Die size (file 03). */
