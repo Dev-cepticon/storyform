@@ -1,22 +1,24 @@
 import { buildAttributesSchema , buildAbilitiesSchema, buildSkillsSchema } from "./shared-schema.mjs";
 import { log } from "../utility/utility.mjs";
-import { ABILITY_KEYS, SKILLS_BY_ABILITY, SKILL_ABILITY, RULES } from "../constants.mjs";
+import { ABILITY_KEYS, SKILLS_BY_ABILITY, SKILL_ABILITY } from "../constants.mjs";
 import { abilityLabelKey } from "../config.mjs";
+import {
+  abilityDC,
+  boughtSkillDC,
+  effectiveSpeed,
+  rolledAbilityDC,
+  skillDC,
+  skillPointCost,
+  skillPointPool
+} from "../rules/index.mjs";
+import { prepareModifierBase, prepareModifierTree } from "./modifier-data.mjs";
 
 /**
- * Skill points an ability grants: (base − ability DC) × multiplier (file 02, step 3).
- * TODO(E05): move to module/rules; TODO(E08b, R-04): use the post-race DC.
- * @param {number} abilityDC
+ * An origin modifier as a whole number; a blank or missing value counts as 0.
+ * @param {*} value
  * @returns {number}
  */
-const skillPointPool = (abilityDC) => (RULES.skillPointBase - abilityDC) * RULES.skillPointMultiplier;
-
-/**
- * Skill points spent to lower a skill from the start DC to `skillDC`.
- * @param {number} skillDC
- * @returns {number}
- */
-const skillPointCost = (skillDC) => RULES.skillStartDC - skillDC;
+const toModifier = (value) => (Number.isInteger(value) ? value : 0);
 
 export default class CharacterData extends foundry.abstract.TypeDataModel {
 
@@ -44,11 +46,22 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
     };
   }
 
+  // ── Base Data ─────────────────────────────────────────────
+  /** @override */
+  prepareBaseData() {
+    super.prepareBaseData();
+    // Neutral modifier tree before Active Effects apply (S1-07).
+    prepareModifierBase(this);
+  }
+
   // ── Derived Data ──────────────────────────────────────────
   /** @override */
   prepareDerivedData() {
     log("preparing character derived data")
     super.prepareDerivedData();
+    // Modifier pipeline (S1-07): `system.mod` from applied Active Effects. Situational DC changes
+    // are applied per roll, not folded into the totals below (contract §3).
+    const mod = prepareModifierTree(this);
 
     // For each ability, calculate how many skill points the player had to spend, based on the rule:
     // (20 - Ability DC) × 3 = Skill Points for that group
@@ -92,33 +105,37 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
     if (raceItem) {
       log("this.attributes.hp.tempMax", this.attributes.hp.tempMax);
       this.attributes.movement = raceItem.system.movement ?? this.attributes.movement;
-      raceItem.system.abilityModifiers?.forEach(m => mods.abilities[m.ability] += m.modifier);
-      raceItem.system.skillModifiers?.forEach(m => mods.skills[m.skill] = (mods.skills[m.skill] || 0) + m.modifier);
+      raceItem.system.abilityModifiers?.forEach(m => mods.abilities[m.ability] += toModifier(m.modifier));
+      raceItem.system.skillModifiers?.forEach(m => mods.skills[m.skill] = (mods.skills[m.skill] || 0) + toModifier(m.modifier));
     }
+    // Speed after status modifiers; halvings stack (R-45).
+    this.attributes.movement = effectiveSpeed(this.attributes.movement, mod);
     this.attributes.hp.tempMax = this.attributes.hp.max + (raceItem?.system.hpBonus ?? 0);
     // Class/Background Modifiers    
     [classItem, backgroundItem].forEach(item => {
       if (!item) return;
-      item.system.skillModifiers?.forEach(m => mods.skills[m.skill] = (mods.skills[m.skill] || 0) + m.modifier);
+      item.system.skillModifiers?.forEach(m => mods.skills[m.skill] = (mods.skills[m.skill] || 0) + toModifier(m.modifier));
 
     });
 
-    // Logic: DC = max(floor, stored DC) + modifiers
-    // Process Abilities
+    // Abilities: rolled floor 8, then race modifiers, which may go lower; below the soft
+    // floor of 6 is flagged for a warning, not blocked (R-05).
     for (let [id, ability] of Object.entries(this.abilities)) {
-
-      const base = Math.max(RULES.abilityRolledFloor, ability.dc);
-      ability.total = base + (mods.abilities[id] || 0);
+      const base = rolledAbilityDC(ability.dc);
+      const { dc, isBelowSoftFloor } = abilityDC(ability.dc, [mods.abilities[id] || 0]);
+      ability.total = dc;
+      ability.isBelowSoftFloor = isBelowSoftFloor;
+      // TODO(S1-08, R-04): count skill points from the post-race DC (`dc`).
       ability.skillPoints = skillPointPool(base);
-      ability.dc = base// + (mods.abilities[id] || 0);
+      ability.dc = base;
     }
 
-    // Process Skills
+    // Skills: points can't buy below 8; origin modifiers stack down to 5 (R-06).
     for (let [id, skill] of Object.entries(this.skills)) {
-      const base = Math.max(RULES.skillBuyFloor, skill.dc);
+      const base = boughtSkillDC(skill.dc);
 
-      skill.total = base + (mods.skills[id] || 0);
-      const cost = skillPointCost(base);
+      skill.total = skillDC(skill.dc, [mods.skills[id] || 0]);
+      const cost = skillPointCost(skill.dc);
 
       const mapping = SKILL_ABILITY[id] ?? null;
 

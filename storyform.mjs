@@ -46,6 +46,10 @@ Hooks.once("init", () => {
   preloadHandlebarsTemplates();
   registerHandlebarsHelpers();
 
+  // Effects on owned items apply to the actor directly, not by copying them onto the
+  // actor (the v11+ model). The modifier pipeline reads `actor.appliedEffects` (S1-07).
+  CONFIG.ActiveEffect.legacyTransferral = false;
+
   // ── Data Models ───────────────────────────────────────────
   log("Registering Actor and Item Data Models...");
   CONFIG.Actor.dataModels = {

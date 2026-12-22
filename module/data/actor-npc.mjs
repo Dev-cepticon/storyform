@@ -1,5 +1,5 @@
 import { buildAttributesSchema, buildAbilitiesSchema, buildSkillsSchema} from "./shared-schema.mjs";
-import { log } from "../utility/utility.mjs";
+import { prepareModifierBase, prepareModifierTree } from "./modifier-data.mjs";
 
 export default class NpcData extends foundry.abstract.TypeDataModel {
 
@@ -37,18 +37,29 @@ export default class NpcData extends foundry.abstract.TypeDataModel {
     };
   }
   /**
-   * Derive the check totals that rolls read.
+   * Neutral modifier tree before Active Effects apply (S1-07).
+   * @override
+   */
+  prepareBaseData() {
+    super.prepareBaseData();
+    prepareModifierBase(this);
+  }
+
+  /**
+   * Derive the check totals that rolls read, and the modifier tree.
    *
    * `rollSkill` and `rollAbilityCheck` compare against `skill.total` and
    * `ability.total` (module/rolls/skill-roll.mjs). NPCs never had these, so
    * every NPC roll compared against NaN and failed (bug B4). NPCs carry no
-   * origin items, so for now the total is simply the stored DC.
-   * TODO(E08): replace with the shared modifier pipeline (status effects,
-   * Active Effects) used by characters.
+   * origin items, so for now the total is simply the stored DC. Situational DC
+   * changes from `system.mod` are applied per roll (contract §3). Speed is a
+   * stored, editable NPC field, so status Speed changes are not written over it;
+   * E20 adds a stored base and a derived Speed.
    * @override
    */
   prepareDerivedData() {
     super.prepareDerivedData();
+    prepareModifierTree(this);
     for (const ability of Object.values(this.abilities)) ability.total = ability.dc;
     for (const skill of Object.values(this.skills)) skill.total = skill.dc;
   }
