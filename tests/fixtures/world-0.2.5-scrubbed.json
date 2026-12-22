@@ -1,0 +1,1751 @@
+{
+  "_comment": "Synthetic, scrubbed 0.2.5 world sources for the S1-06 migration tests (game.data shape: items, actors with embedded items, scenes with tokens and token deltas). Full 0.2.5 schema on every source; synthetic ids, users and placeholder text only (no personal data, no rules text, D-22). Edge cases: origin items with 2, 1, 0 and no `oncePerturn` entries; a cost of 2; class/background/race embedded on a character and an NPC; an unlinked NPC token whose delta holds origin items and the old 5/0 Hero Dice; a linked token and an unlinked token with no delta; a Boss NPC with 2/2 Hero Dice.",
+  "world": {
+    "id": "qa-storyform-0-2-5",
+    "title": "QA Storyform 0.2.5",
+    "system": "storyform",
+    "systemVersion": "0.2.5",
+    "coreVersion": "13.351"
+  },
+  "items": [
+    {
+      "_id": "iCls000000000001",
+      "name": "QA Class",
+      "type": "class",
+      "img": "icons/svg/book.svg",
+      "system": {
+        "role": "Placeholder role",
+        "description": "<p>Placeholder.</p>",
+        "abilityModifiers": [],
+        "skillModifiers": [
+          {
+            "skill": "melee",
+            "modifier": -2,
+            "type": "base"
+          },
+          {
+            "skill": "athletics",
+            "modifier": -1,
+            "type": "related"
+          },
+          {
+            "skill": "perception",
+            "modifier": -1,
+            "type": "related"
+          }
+        ],
+        "heroDiceAbilities": [
+          {
+            "name": "QA Class Hero Ability",
+            "cost": 1,
+            "description": "Placeholder text."
+          }
+        ],
+        "oncePerturn": [
+          {
+            "name": "QA Once A",
+            "cost": 0,
+            "description": "Placeholder text."
+          },
+          {
+            "name": "QA Once B",
+            "cost": 2,
+            "description": "Placeholder text."
+          }
+        ]
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    },
+    {
+      "_id": "iCls000000000002",
+      "name": "QA Class Empty Once",
+      "type": "class",
+      "img": "icons/svg/book.svg",
+      "system": {
+        "role": "Placeholder role",
+        "description": "<p>Placeholder.</p>",
+        "abilityModifiers": [],
+        "skillModifiers": [
+          {
+            "skill": "melee",
+            "modifier": -2,
+            "type": "base"
+          },
+          {
+            "skill": "athletics",
+            "modifier": -1,
+            "type": "related"
+          },
+          {
+            "skill": "perception",
+            "modifier": -1,
+            "type": "related"
+          }
+        ],
+        "heroDiceAbilities": [
+          {
+            "name": "QA Class Hero Ability",
+            "cost": 1,
+            "description": "Placeholder text."
+          }
+        ],
+        "oncePerturn": []
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    },
+    {
+      "_id": "iCls000000000003",
+      "name": "QA Class No Once Key",
+      "type": "class",
+      "img": "icons/svg/book.svg",
+      "system": {
+        "role": "Placeholder role",
+        "description": "<p>Placeholder.</p>",
+        "abilityModifiers": [],
+        "skillModifiers": [
+          {
+            "skill": "melee",
+            "modifier": -2,
+            "type": "base"
+          },
+          {
+            "skill": "athletics",
+            "modifier": -1,
+            "type": "related"
+          },
+          {
+            "skill": "perception",
+            "modifier": -1,
+            "type": "related"
+          }
+        ],
+        "heroDiceAbilities": [
+          {
+            "name": "QA Class Hero Ability",
+            "cost": 1,
+            "description": "Placeholder text."
+          }
+        ]
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    },
+    {
+      "_id": "iBkg000000000004",
+      "name": "QA Background",
+      "type": "background",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "roleplaying": "Placeholder flavor",
+        "description": "",
+        "abilityModifiers": [],
+        "skillModifiers": [
+          {
+            "skill": "repair",
+            "modifier": -2,
+            "type": "base"
+          },
+          {
+            "skill": "piloting",
+            "modifier": -1,
+            "type": "related"
+          }
+        ],
+        "heroDiceAbilities": [],
+        "oncePerturn": [
+          {
+            "name": "QA Background Once",
+            "cost": 1,
+            "description": "Placeholder text."
+          }
+        ]
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    },
+    {
+      "_id": "iRace00000000005",
+      "name": "QA Race",
+      "type": "race",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "config": {
+          "hasAbilities": true,
+          "hasSkills": false,
+          "hasAction": true,
+          "hasHeroDice": false,
+          "editMode": false,
+          "showSidebar": false
+        },
+        "hpBonus": 0,
+        "size": "medium",
+        "age": {
+          "maturity": 18,
+          "max": 100
+        },
+        "movement": 4,
+        "racialTrait": {
+          "hasTrait": false,
+          "name": "",
+          "description": ""
+        },
+        "description": "",
+        "abilityModifiers": [
+          {
+            "ability": "dex",
+            "modifier": -2
+          },
+          {
+            "ability": "int",
+            "modifier": -1
+          }
+        ],
+        "skillModifiers": [],
+        "heroDiceAbilities": [],
+        "oncePerturn": [
+          {
+            "name": "QA Race Once",
+            "cost": 0,
+            "description": "Placeholder text."
+          }
+        ]
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    },
+    {
+      "_id": "iRace00000000006",
+      "name": "QA Race Two",
+      "type": "race",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "config": {
+          "hasAbilities": true,
+          "hasSkills": false,
+          "hasAction": false,
+          "hasHeroDice": false,
+          "editMode": false,
+          "showSidebar": false
+        },
+        "hpBonus": 1,
+        "size": "medium",
+        "age": {
+          "maturity": 18,
+          "max": 100
+        },
+        "movement": 2,
+        "racialTrait": {
+          "hasTrait": false,
+          "name": "",
+          "description": ""
+        },
+        "description": "",
+        "abilityModifiers": [
+          {
+            "ability": "dex",
+            "modifier": -2
+          },
+          {
+            "ability": "int",
+            "modifier": -1
+          }
+        ],
+        "skillModifiers": [],
+        "heroDiceAbilities": [],
+        "oncePerturn": []
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    },
+    {
+      "_id": "iWpn000000000007",
+      "name": "QA Weapon",
+      "type": "weapon",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "tier": 2,
+        "category": "melee",
+        "damage": "1d6",
+        "properties": [
+          {
+            "name": "QA Property",
+            "description": "Placeholder."
+          }
+        ],
+        "description": ""
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    },
+    {
+      "_id": "iWpn000000000008",
+      "name": "QA Weapon Blank Damage",
+      "type": "weapon",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "tier": 2,
+        "category": "melee",
+        "damage": "",
+        "properties": [
+          {
+            "name": "QA Property",
+            "description": "Placeholder."
+          }
+        ],
+        "description": ""
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    },
+    {
+      "_id": "iWpn000000000009",
+      "name": "QA Gun",
+      "type": "weapon",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "tier": 5,
+        "category": "gun",
+        "damage": "",
+        "properties": [
+          {
+            "name": "QA Property",
+            "description": "Placeholder."
+          }
+        ],
+        "description": ""
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    },
+    {
+      "_id": "iArm000000000010",
+      "name": "QA Armor",
+      "type": "armor",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "tier": 2,
+        "dr": 2,
+        "properties": [],
+        "description": "",
+        "equipped": false
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    },
+    {
+      "_id": "iDerp00000000011",
+      "name": "QA Derp",
+      "type": "derp",
+      "img": "icons/svg/item-bag.svg",
+      "system": {
+        "earnsHeroDie": true,
+        "hasBonus": true,
+        "bonusValue": 2,
+        "bonusCondition": "Placeholder condition",
+        "description": ""
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      }
+    }
+  ],
+  "actors": [
+    {
+      "_id": "aChr000000000018",
+      "name": "QA Hero",
+      "type": "character",
+      "img": "icons/svg/mystery-man.svg",
+      "system": {
+        "attributes": {
+          "hp": {
+            "value": 15,
+            "max": 15
+          },
+          "dr": 0,
+          "actions": 3,
+          "herodice": {
+            "value": 5,
+            "max": 5
+          }
+        },
+        "abilities": {
+          "str": {
+            "dc": 14
+          },
+          "dex": {
+            "dc": 10
+          },
+          "int": {
+            "dc": 16
+          },
+          "cha": {
+            "dc": 17
+          }
+        },
+        "skills": {
+          "brawling": {
+            "dc": 20
+          },
+          "climb": {
+            "dc": 20
+          },
+          "intimidate": {
+            "dc": 20
+          },
+          "athletics": {
+            "dc": 20
+          },
+          "melee": {
+            "dc": 12
+          },
+          "shooting": {
+            "dc": 20
+          },
+          "piloting": {
+            "dc": 20
+          },
+          "stealth": {
+            "dc": 14
+          },
+          "firstAid": {
+            "dc": 20
+          },
+          "repair": {
+            "dc": 18
+          },
+          "techArcana": {
+            "dc": 20
+          },
+          "perception": {
+            "dc": 20
+          },
+          "charm": {
+            "dc": 20
+          },
+          "deception": {
+            "dc": 20
+          },
+          "gatherInfo": {
+            "dc": 20
+          },
+          "haggle": {
+            "dc": 20
+          }
+        },
+        "details": {
+          "personality": "Placeholder trait",
+          "biography": "<p>Placeholder biography.</p>"
+        }
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3,
+        "uQaPlayer000001": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      },
+      "items": [
+        {
+          "_id": "e000000000000012",
+          "name": "QA Race",
+          "type": "race",
+          "img": "icons/svg/item-bag.svg",
+          "system": {
+            "config": {
+              "hasAbilities": true,
+              "hasSkills": false,
+              "hasAction": true,
+              "hasHeroDice": false,
+              "editMode": false,
+              "showSidebar": false
+            },
+            "hpBonus": 0,
+            "size": "medium",
+            "age": {
+              "maturity": 18,
+              "max": 100
+            },
+            "movement": 4,
+            "racialTrait": {
+              "hasTrait": false,
+              "name": "",
+              "description": ""
+            },
+            "description": "",
+            "abilityModifiers": [
+              {
+                "ability": "dex",
+                "modifier": -2
+              },
+              {
+                "ability": "int",
+                "modifier": -1
+              }
+            ],
+            "skillModifiers": [],
+            "heroDiceAbilities": [],
+            "oncePerturn": [
+              {
+                "name": "QA Race Once",
+                "cost": 0,
+                "description": "Placeholder text."
+              }
+            ]
+          },
+          "effects": [],
+          "folder": null,
+          "sort": 0,
+          "ownership": {
+            "default": 0
+          },
+          "flags": {},
+          "_stats": {
+            "coreVersion": "13.351",
+            "systemId": "storyform",
+            "systemVersion": "0.2.5",
+            "createdTime": 1766102400000,
+            "modifiedTime": 1766102400000,
+            "lastModifiedBy": "uQaGamemaster01",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          }
+        },
+        {
+          "_id": "e000000000000013",
+          "name": "QA Class",
+          "type": "class",
+          "img": "icons/svg/book.svg",
+          "system": {
+            "role": "Placeholder role",
+            "description": "<p>Placeholder.</p>",
+            "abilityModifiers": [],
+            "skillModifiers": [
+              {
+                "skill": "melee",
+                "modifier": -2,
+                "type": "base"
+              },
+              {
+                "skill": "athletics",
+                "modifier": -1,
+                "type": "related"
+              },
+              {
+                "skill": "perception",
+                "modifier": -1,
+                "type": "related"
+              }
+            ],
+            "heroDiceAbilities": [
+              {
+                "name": "QA Class Hero Ability",
+                "cost": 1,
+                "description": "Placeholder text."
+              }
+            ],
+            "oncePerturn": [
+              {
+                "name": "QA Once A",
+                "cost": 0,
+                "description": "Placeholder text."
+              },
+              {
+                "name": "QA Once B",
+                "cost": 2,
+                "description": "Placeholder text."
+              }
+            ]
+          },
+          "effects": [],
+          "folder": null,
+          "sort": 0,
+          "ownership": {
+            "default": 0
+          },
+          "flags": {},
+          "_stats": {
+            "coreVersion": "13.351",
+            "systemId": "storyform",
+            "systemVersion": "0.2.5",
+            "createdTime": 1766102400000,
+            "modifiedTime": 1766102400000,
+            "lastModifiedBy": "uQaGamemaster01",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          }
+        },
+        {
+          "_id": "e000000000000014",
+          "name": "QA Background",
+          "type": "background",
+          "img": "icons/svg/item-bag.svg",
+          "system": {
+            "roleplaying": "Placeholder flavor",
+            "description": "",
+            "abilityModifiers": [],
+            "skillModifiers": [
+              {
+                "skill": "repair",
+                "modifier": -2,
+                "type": "base"
+              },
+              {
+                "skill": "piloting",
+                "modifier": -1,
+                "type": "related"
+              }
+            ],
+            "heroDiceAbilities": [],
+            "oncePerturn": [
+              {
+                "name": "QA Background Once",
+                "cost": 1,
+                "description": "Placeholder text."
+              }
+            ]
+          },
+          "effects": [],
+          "folder": null,
+          "sort": 0,
+          "ownership": {
+            "default": 0
+          },
+          "flags": {},
+          "_stats": {
+            "coreVersion": "13.351",
+            "systemId": "storyform",
+            "systemVersion": "0.2.5",
+            "createdTime": 1766102400000,
+            "modifiedTime": 1766102400000,
+            "lastModifiedBy": "uQaGamemaster01",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          }
+        },
+        {
+          "_id": "e000000000000015",
+          "name": "QA Weapon",
+          "type": "weapon",
+          "img": "icons/svg/item-bag.svg",
+          "system": {
+            "tier": 2,
+            "category": "melee",
+            "damage": "1d6",
+            "properties": [
+              {
+                "name": "QA Property",
+                "description": "Placeholder."
+              }
+            ],
+            "description": ""
+          },
+          "effects": [],
+          "folder": null,
+          "sort": 0,
+          "ownership": {
+            "default": 0
+          },
+          "flags": {},
+          "_stats": {
+            "coreVersion": "13.351",
+            "systemId": "storyform",
+            "systemVersion": "0.2.5",
+            "createdTime": 1766102400000,
+            "modifiedTime": 1766102400000,
+            "lastModifiedBy": "uQaGamemaster01",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          }
+        },
+        {
+          "_id": "e000000000000016",
+          "name": "QA Armor",
+          "type": "armor",
+          "img": "icons/svg/item-bag.svg",
+          "system": {
+            "tier": 2,
+            "dr": 2,
+            "properties": [],
+            "description": "",
+            "equipped": true
+          },
+          "effects": [],
+          "folder": null,
+          "sort": 0,
+          "ownership": {
+            "default": 0
+          },
+          "flags": {},
+          "_stats": {
+            "coreVersion": "13.351",
+            "systemId": "storyform",
+            "systemVersion": "0.2.5",
+            "createdTime": 1766102400000,
+            "modifiedTime": 1766102400000,
+            "lastModifiedBy": "uQaGamemaster01",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          }
+        },
+        {
+          "_id": "e000000000000017",
+          "name": "QA Derp",
+          "type": "derp",
+          "img": "icons/svg/item-bag.svg",
+          "system": {
+            "earnsHeroDie": true,
+            "hasBonus": true,
+            "bonusValue": 2,
+            "bonusCondition": "Placeholder condition",
+            "description": ""
+          },
+          "effects": [],
+          "folder": null,
+          "sort": 0,
+          "ownership": {
+            "default": 0
+          },
+          "flags": {},
+          "_stats": {
+            "coreVersion": "13.351",
+            "systemId": "storyform",
+            "systemVersion": "0.2.5",
+            "createdTime": 1766102400000,
+            "modifiedTime": 1766102400000,
+            "lastModifiedBy": "uQaGamemaster01",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          }
+        }
+      ],
+      "prototypeToken": {
+        "name": "QA Hero",
+        "actorLink": true
+      }
+    },
+    {
+      "_id": "aChr000000000019",
+      "name": "QA Hero No Origins",
+      "type": "character",
+      "img": "icons/svg/mystery-man.svg",
+      "system": {
+        "attributes": {
+          "hp": {
+            "value": 15,
+            "max": 15
+          },
+          "dr": 0,
+          "actions": 3,
+          "herodice": {
+            "value": 5,
+            "max": 5
+          }
+        },
+        "abilities": {
+          "str": {
+            "dc": 14
+          },
+          "dex": {
+            "dc": 10
+          },
+          "int": {
+            "dc": 16
+          },
+          "cha": {
+            "dc": 17
+          }
+        },
+        "skills": {
+          "brawling": {
+            "dc": 20
+          },
+          "climb": {
+            "dc": 20
+          },
+          "intimidate": {
+            "dc": 20
+          },
+          "athletics": {
+            "dc": 20
+          },
+          "melee": {
+            "dc": 12
+          },
+          "shooting": {
+            "dc": 20
+          },
+          "piloting": {
+            "dc": 20
+          },
+          "stealth": {
+            "dc": 14
+          },
+          "firstAid": {
+            "dc": 20
+          },
+          "repair": {
+            "dc": 18
+          },
+          "techArcana": {
+            "dc": 20
+          },
+          "perception": {
+            "dc": 20
+          },
+          "charm": {
+            "dc": 20
+          },
+          "deception": {
+            "dc": 20
+          },
+          "gatherInfo": {
+            "dc": 20
+          },
+          "haggle": {
+            "dc": 20
+          }
+        },
+        "details": {
+          "personality": "",
+          "biography": "<p>Placeholder biography.</p>"
+        }
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3,
+        "uQaPlayer000001": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      },
+      "items": [],
+      "prototypeToken": {
+        "name": "QA Hero No Origins",
+        "actorLink": true
+      }
+    },
+    {
+      "_id": "aNpc000000000020",
+      "name": "QA Grunt",
+      "type": "npc",
+      "img": "icons/svg/mystery-man.svg",
+      "system": {
+        "attributes": {
+          "hp": {
+            "value": 15,
+            "max": 15
+          },
+          "dr": 1,
+          "actions": 3,
+          "herodice": {
+            "value": 5,
+            "max": 0
+          },
+          "movement": 3
+        },
+        "abilities": {
+          "str": {
+            "dc": 14
+          },
+          "dex": {
+            "dc": 20
+          },
+          "int": {
+            "dc": 20
+          },
+          "cha": {
+            "dc": 20
+          }
+        },
+        "skills": {
+          "brawling": {
+            "dc": 20
+          },
+          "climb": {
+            "dc": 20
+          },
+          "intimidate": {
+            "dc": 20
+          },
+          "athletics": {
+            "dc": 20
+          },
+          "melee": {
+            "dc": 20
+          },
+          "shooting": {
+            "dc": 20
+          },
+          "piloting": {
+            "dc": 20
+          },
+          "stealth": {
+            "dc": 12
+          },
+          "firstAid": {
+            "dc": 20
+          },
+          "repair": {
+            "dc": 20
+          },
+          "techArcana": {
+            "dc": 20
+          },
+          "perception": {
+            "dc": 20
+          },
+          "charm": {
+            "dc": 20
+          },
+          "deception": {
+            "dc": 20
+          },
+          "gatherInfo": {
+            "dc": 20
+          },
+          "haggle": {
+            "dc": 20
+          }
+        },
+        "details": {
+          "biography": "",
+          "size": "medium",
+          "challenge": 1
+        },
+        "stance": "hostile",
+        "combat": {
+          "attacks": [
+            {
+              "name": "QA Strike",
+              "damage": "1d6",
+              "skill": "brawling"
+            }
+          ]
+        },
+        "meta": {
+          "faction": "",
+          "tags": []
+        }
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      },
+      "items": [],
+      "prototypeToken": {
+        "name": "QA Grunt",
+        "actorLink": false
+      }
+    },
+    {
+      "_id": "aNpc000000000021",
+      "name": "QA Boss",
+      "type": "npc",
+      "img": "icons/svg/mystery-man.svg",
+      "system": {
+        "attributes": {
+          "hp": {
+            "value": 15,
+            "max": 15
+          },
+          "dr": 1,
+          "actions": 3,
+          "herodice": {
+            "value": 2,
+            "max": 2
+          },
+          "movement": 3
+        },
+        "abilities": {
+          "str": {
+            "dc": 14
+          },
+          "dex": {
+            "dc": 20
+          },
+          "int": {
+            "dc": 20
+          },
+          "cha": {
+            "dc": 20
+          }
+        },
+        "skills": {
+          "brawling": {
+            "dc": 20
+          },
+          "climb": {
+            "dc": 20
+          },
+          "intimidate": {
+            "dc": 20
+          },
+          "athletics": {
+            "dc": 20
+          },
+          "melee": {
+            "dc": 20
+          },
+          "shooting": {
+            "dc": 20
+          },
+          "piloting": {
+            "dc": 20
+          },
+          "stealth": {
+            "dc": 12
+          },
+          "firstAid": {
+            "dc": 20
+          },
+          "repair": {
+            "dc": 20
+          },
+          "techArcana": {
+            "dc": 20
+          },
+          "perception": {
+            "dc": 20
+          },
+          "charm": {
+            "dc": 20
+          },
+          "deception": {
+            "dc": 20
+          },
+          "gatherInfo": {
+            "dc": 20
+          },
+          "haggle": {
+            "dc": 20
+          }
+        },
+        "details": {
+          "biography": "",
+          "size": "medium",
+          "challenge": 1
+        },
+        "stance": "hostile",
+        "combat": {
+          "attacks": [
+            {
+              "name": "QA Strike",
+              "damage": "1d6",
+              "skill": "brawling"
+            }
+          ]
+        },
+        "meta": {
+          "faction": "",
+          "tags": []
+        }
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      },
+      "items": [],
+      "prototypeToken": {
+        "name": "QA Boss",
+        "actorLink": false
+      }
+    },
+    {
+      "_id": "aNpc000000000023",
+      "name": "QA Npc With Class",
+      "type": "npc",
+      "img": "icons/svg/mystery-man.svg",
+      "system": {
+        "attributes": {
+          "hp": {
+            "value": 15,
+            "max": 15
+          },
+          "dr": 1,
+          "actions": 3,
+          "herodice": {
+            "value": 5,
+            "max": 0
+          },
+          "movement": 3
+        },
+        "abilities": {
+          "str": {
+            "dc": 14
+          },
+          "dex": {
+            "dc": 20
+          },
+          "int": {
+            "dc": 20
+          },
+          "cha": {
+            "dc": 20
+          }
+        },
+        "skills": {
+          "brawling": {
+            "dc": 20
+          },
+          "climb": {
+            "dc": 20
+          },
+          "intimidate": {
+            "dc": 20
+          },
+          "athletics": {
+            "dc": 20
+          },
+          "melee": {
+            "dc": 20
+          },
+          "shooting": {
+            "dc": 20
+          },
+          "piloting": {
+            "dc": 20
+          },
+          "stealth": {
+            "dc": 12
+          },
+          "firstAid": {
+            "dc": 20
+          },
+          "repair": {
+            "dc": 20
+          },
+          "techArcana": {
+            "dc": 20
+          },
+          "perception": {
+            "dc": 20
+          },
+          "charm": {
+            "dc": 20
+          },
+          "deception": {
+            "dc": 20
+          },
+          "gatherInfo": {
+            "dc": 20
+          },
+          "haggle": {
+            "dc": 20
+          }
+        },
+        "details": {
+          "biography": "",
+          "size": "medium",
+          "challenge": 1
+        },
+        "stance": "hostile",
+        "combat": {
+          "attacks": [
+            {
+              "name": "QA Strike",
+              "damage": "1d6",
+              "skill": "brawling"
+            }
+          ]
+        },
+        "meta": {
+          "faction": "",
+          "tags": []
+        }
+      },
+      "effects": [],
+      "folder": null,
+      "sort": 0,
+      "ownership": {
+        "default": 0,
+        "uQaGamemaster01": 3
+      },
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      },
+      "items": [
+        {
+          "_id": "e000000000000022",
+          "name": "QA Class",
+          "type": "class",
+          "img": "icons/svg/book.svg",
+          "system": {
+            "role": "Placeholder role",
+            "description": "<p>Placeholder.</p>",
+            "abilityModifiers": [],
+            "skillModifiers": [
+              {
+                "skill": "melee",
+                "modifier": -2,
+                "type": "base"
+              },
+              {
+                "skill": "athletics",
+                "modifier": -1,
+                "type": "related"
+              },
+              {
+                "skill": "perception",
+                "modifier": -1,
+                "type": "related"
+              }
+            ],
+            "heroDiceAbilities": [
+              {
+                "name": "QA Class Hero Ability",
+                "cost": 1,
+                "description": "Placeholder text."
+              }
+            ],
+            "oncePerturn": [
+              {
+                "name": "QA Once A",
+                "cost": 0,
+                "description": "Placeholder text."
+              },
+              {
+                "name": "QA Once B",
+                "cost": 2,
+                "description": "Placeholder text."
+              }
+            ]
+          },
+          "effects": [],
+          "folder": null,
+          "sort": 0,
+          "ownership": {
+            "default": 0
+          },
+          "flags": {},
+          "_stats": {
+            "coreVersion": "13.351",
+            "systemId": "storyform",
+            "systemVersion": "0.2.5",
+            "createdTime": 1766102400000,
+            "modifiedTime": 1766102400000,
+            "lastModifiedBy": "uQaGamemaster01",
+            "compendiumSource": null,
+            "duplicateSource": null,
+            "exportSource": null
+          }
+        }
+      ],
+      "prototypeToken": {
+        "name": "QA Npc With Class",
+        "actorLink": false
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "_id": "sScn000000000026",
+      "name": "QA Scene",
+      "active": false,
+      "navigation": false,
+      "flags": {},
+      "_stats": {
+        "coreVersion": "13.351",
+        "systemId": "storyform",
+        "systemVersion": "0.2.5",
+        "createdTime": 1766102400000,
+        "modifiedTime": 1766102400000,
+        "lastModifiedBy": "uQaGamemaster01",
+        "compendiumSource": null,
+        "duplicateSource": null,
+        "exportSource": null
+      },
+      "tokens": [
+        {
+          "_id": "t000000000000027",
+          "name": "QA Hero Token",
+          "actorId": "aChr000000000018",
+          "actorLink": true,
+          "x": 100,
+          "y": 100,
+          "disposition": -1,
+          "flags": {},
+          "delta": null
+        },
+        {
+          "_id": "t000000000000029",
+          "name": "QA Grunt Unlinked",
+          "actorId": "aNpc000000000020",
+          "actorLink": false,
+          "x": 100,
+          "y": 100,
+          "disposition": -1,
+          "flags": {},
+          "delta": {
+            "_id": "d000000000000028",
+            "system": {
+              "attributes": {
+                "herodice": {
+                  "value": 5,
+                  "max": 0
+                }
+              }
+            },
+            "items": [
+              {
+                "_id": "e000000000000024",
+                "name": "QA Delta Background",
+                "type": "background",
+                "img": "icons/svg/item-bag.svg",
+                "system": {
+                  "roleplaying": "Placeholder flavor",
+                  "description": "",
+                  "abilityModifiers": [],
+                  "skillModifiers": [
+                    {
+                      "skill": "repair",
+                      "modifier": -2,
+                      "type": "base"
+                    },
+                    {
+                      "skill": "piloting",
+                      "modifier": -1,
+                      "type": "related"
+                    }
+                  ],
+                  "heroDiceAbilities": [],
+                  "oncePerturn": [
+                    {
+                      "name": "QA Background Once",
+                      "cost": 1,
+                      "description": "Placeholder text."
+                    }
+                  ]
+                },
+                "effects": [],
+                "folder": null,
+                "sort": 0,
+                "ownership": {
+                  "default": 0
+                },
+                "flags": {},
+                "_stats": {
+                  "coreVersion": "13.351",
+                  "systemId": "storyform",
+                  "systemVersion": "0.2.5",
+                  "createdTime": 1766102400000,
+                  "modifiedTime": 1766102400000,
+                  "lastModifiedBy": "uQaGamemaster01",
+                  "compendiumSource": null,
+                  "duplicateSource": null,
+                  "exportSource": null
+                }
+              },
+              {
+                "_id": "e000000000000025",
+                "name": "QA Class Empty Once",
+                "type": "class",
+                "img": "icons/svg/book.svg",
+                "system": {
+                  "role": "Placeholder role",
+                  "description": "<p>Placeholder.</p>",
+                  "abilityModifiers": [],
+                  "skillModifiers": [
+                    {
+                      "skill": "melee",
+                      "modifier": -2,
+                      "type": "base"
+                    },
+                    {
+                      "skill": "athletics",
+                      "modifier": -1,
+                      "type": "related"
+                    },
+                    {
+                      "skill": "perception",
+                      "modifier": -1,
+                      "type": "related"
+                    }
+                  ],
+                  "heroDiceAbilities": [
+                    {
+                      "name": "QA Class Hero Ability",
+                      "cost": 1,
+                      "description": "Placeholder text."
+                    }
+                  ],
+                  "oncePerturn": []
+                },
+                "effects": [],
+                "folder": null,
+                "sort": 0,
+                "ownership": {
+                  "default": 0
+                },
+                "flags": {},
+                "_stats": {
+                  "coreVersion": "13.351",
+                  "systemId": "storyform",
+                  "systemVersion": "0.2.5",
+                  "createdTime": 1766102400000,
+                  "modifiedTime": 1766102400000,
+                  "lastModifiedBy": "uQaGamemaster01",
+                  "compendiumSource": null,
+                  "duplicateSource": null,
+                  "exportSource": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "_id": "t000000000000032",
+          "name": "QA Caster Unlinked",
+          "actorId": "aNpc000000000023",
+          "actorLink": false,
+          "x": 100,
+          "y": 100,
+          "disposition": -1,
+          "flags": {},
+          "delta": {
+            "_id": "d000000000000030",
+            "system": {},
+            "items": [
+              {
+                "_id": "e000000000000031",
+                "name": "QA Class",
+                "type": "class",
+                "img": "icons/svg/book.svg",
+                "system": {
+                  "role": "Placeholder role",
+                  "description": "<p>Placeholder.</p>",
+                  "abilityModifiers": [],
+                  "skillModifiers": [
+                    {
+                      "skill": "melee",
+                      "modifier": -2,
+                      "type": "base"
+                    },
+                    {
+                      "skill": "athletics",
+                      "modifier": -1,
+                      "type": "related"
+                    },
+                    {
+                      "skill": "perception",
+                      "modifier": -1,
+                      "type": "related"
+                    }
+                  ],
+                  "heroDiceAbilities": [
+                    {
+                      "name": "QA Class Hero Ability",
+                      "cost": 1,
+                      "description": "Placeholder text."
+                    }
+                  ],
+                  "oncePerturn": [
+                    {
+                      "name": "QA Once A",
+                      "cost": 0,
+                      "description": "Placeholder text."
+                    },
+                    {
+                      "name": "QA Once B",
+                      "cost": 2,
+                      "description": "Placeholder text."
+                    }
+                  ]
+                },
+                "effects": [],
+                "folder": null,
+                "sort": 0,
+                "ownership": {
+                  "default": 0
+                },
+                "flags": {},
+                "_stats": {
+                  "coreVersion": "13.351",
+                  "systemId": "storyform",
+                  "systemVersion": "0.2.5",
+                  "createdTime": 1766102400000,
+                  "modifiedTime": 1766102400000,
+                  "lastModifiedBy": "uQaGamemaster01",
+                  "compendiumSource": null,
+                  "duplicateSource": null,
+                  "exportSource": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "_id": "t000000000000033",
+          "name": "QA Boss Unlinked No Delta",
+          "actorId": "aNpc000000000021",
+          "actorLink": false,
+          "x": 100,
+          "y": 100,
+          "disposition": -1,
+          "flags": {},
+          "delta": null
+        }
+      ]
+    }
+  ],
+  "folders": [],
+  "journal": [],
+  "macros": []
+}

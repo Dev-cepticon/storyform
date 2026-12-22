@@ -68,7 +68,43 @@ Console rules (clear the input before each paste; re-paste the update counter af
 
 ## Results
 
-Copy a block per release. Use ✅ / ❌ (+ issue number) / ⏭.
+Copy the blank block for each release. Use ✅ / ❌ (+ issue number) / ⏭. In the 0.2.5 column, 🐞 means the bug was seen (the baseline goal).
+
+### 0.2.6 (released 2026-12-21)
+
+**Release under test:** 0.2.6 (`dev` at `d6462e1`, S0-20 merged at `6a595cf` before block G) · **Foundry build:** 13.351 · **Tester:** PO · **Sources:** Session A results (baseline on 0.2.5, world `TEST`, restored from backup afterwards), Session B results (Pass 1: fresh world `storyform-qa-0.2.6`; Pass 2: `storyform-qa-upgrade`, a copy of the PO's real world), Session C results (zip install smoke test).
+
+| Step | 0.2.5 result | 0.2.6 result | Foundry build | Date | Notes / issue |
+|---|---|---|---|---|---|
+| C1 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | World loads clean; new character 5/5, new NPC 0/0, Movement "—", DR 0 (Session B setup, C9). |
+| C2 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | Brawling 20 → 15 updates the Strength counter (B4). |
+| C3 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | Replace prompt with Yes/No; No and X change nothing; Yes → Dwarf (B9). Armor dropped without a prompt (B11). |
+| C4 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | Weapon and armor: one update per change, values persist (E2, E3, E5). |
+| C5 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | One armor: DR toggles 0 ↔ 2 with tooltip (B5). The two-armor case was not run. |
+| C6 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | X, roll with 0 and with 2 Hero Dice OK (B2). **Cancel rolled anyway → S0-20 (S2)**, fixed `0995d16`, retested ✅ (G3). Roll modes not run. |
+| C7 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | Ability checks, e.g. INT 13 vs DC 13 → Failure (R-01) (B3). |
+| C8 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | Weapon formula damage card (B6); blank damage → 1d6 (B7). |
+| C9 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | Warnings at 0 and 5, never outside 0–5 (B1). |
+| C10 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | NPC fields persist; Stealth DC 12, Str DC 14, Stealth 15 → DC 15 (Block C). |
+| C11 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | Every item sheet opens; portrait picker; no custom gear control (D8, D11, E4, E10, E11). |
+| C12 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | Smoke only: initiative, 2 rounds, HP 3 → 0, no errors (G2). |
+| C13 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | QA Player rolls and edits own character; NPC/weapon read-only; NPC bio visible; macro refused (Block F). |
+| C14 | ⏭ not run | ✅ | 13.351 | 2026-12-19/20 | F5 reload: all edits persisted (G1). |
+| H1 | 🐞 reproduced | ✅ | 13.351 | 2026-12-19 / 2026-12-19/20 | 0.2.5: `ab[object Object]` + `Storyform \|` logs. 0.2.6: `"ab"`, no logs (A1). |
+| H2 | 🐞 reproduced | ✅ | 13.351 | 2026-12-19 / 2026-12-19/20 | 0.2.5: every change saved twice (2 changes → 4 updates). 0.2.6: `sfUpdates` 1, 2, 3, 4, 5 (E2). |
+| H3 | 🐞 reproduced | ✅ | 13.351 | 2026-12-19 / 2026-12-19/20 | 0.2.5: class 2 → 0, background 1 → 0 (data loss). 0.2.6: class stays 2, background add/delete matches; cost 2 kept; types kept (D1–D10). |
+| H4 | 🐞 reproduced | ✅ | 13.351 | 2026-12-19 / 2026-12-19/20 | 0.2.5: "DC NaN · Failure". 0.2.6: DC 12 / 14 / 15 (C2–C4). |
+| H5 | 🐞 reproduced | ✅ | 13.351 | 2026-12-19 / 2026-12-19/20 | 0.2.5: `{value: 5, max: 0}`, "(5 available)". 0.2.6: `{0, 0}` (C1). Fix macro on a world copy: N = 1 fixed, second run 0, Boss 2/2 kept (Pass 2). |
+| H6 | 🐞 (b) reproduced · (a) not reachable | ✅ | 13.351 | 2026-12-19 / 2026-12-19/20 | 0.2.5: Elf replaced with no prompt. 0.2.6: (a) console check `[["Dwarf"], 1]`; (b) Yes/No prompt; blocked create keeps the old race (B8–B10). |
+| H7 | 🐞 reproduced | ✅ | 13.351 | 2026-12-19 / 2026-12-19/20 | 0.2.5: gear entry labelled "Race", did nothing (no error); portraits dead except race. 0.2.6: menus clean, pickers open on all sheets (C6, C7, D8, D11, E10, E11). |
+| H8 | 🐞 partly (character bio rendered) | ✅ | 13.351 | 2026-12-19 / 2026-12-19/20 | 0.2.5: NPC bio missing, DR/Speed revert; character bio rendered fine on 13.351. 0.2.6: bios and links show, DR/Movement read-only with tooltips, NPC DR/Movement editable (B5, B12, C5, C8). |
+| H9 | 🐞 reproduced | ✅ | 13.351 | 2026-12-19 / 2026-12-19/20 | 0.2.5: `TypeError … node is undefined`, no damage card. 0.2.6: blank → 1d6; `2d` on the actor's copy → warning, no card (B7, E6 rerun); 1d4 wins (E9). |
+| H10 | — (found in Session A as S0-19) | ✅ | 13.351 | 2026-12-19/20 | Fields editable, 64 px images, scrolling, small Gear icons (B5, D2, E1). S3 left for Sprint 1: unlabeled Category, "— Tier", clipped left labels. |
+| H11 | — (found in Session B as S0-20) | ✅ | 13.351 | 2026-12-19/20 | Cancel on skill, ability and attack → no card, Hero Dice unchanged (G3). |
+
+**Outcome:** 25 / 25 pass on 0.2.6. 0 S1/S2 open. Session B found one S2 (S0-20) and fixed it in session. **Session C** install smoke test from the release zip: loads clean, new character 5/5, skill card OK, weapon saves, new NPC DC 20 with Hero Dice 0/0, concat `"ab"` ✅. Core steps C1–C14 were not run on 0.2.5 (the baseline covered the H-steps only).
+
+### Blank block
 
 **Release under test:** ______ · **Foundry build:** ______ · **World:** fresh / copy of ______ · **Tester:** ______
 
