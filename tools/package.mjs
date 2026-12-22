@@ -10,8 +10,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 
 /**
  * Allow-list of paths that go into the release (REL-13). It must match the table in
- * docs/RELEASING.md; change both in the same commit. Anything not listed stays out:
- * assets/ (placeholder art no feature displays), less/, docs/, tests/, tools/, rules/,
+ * docs/RELEASING.md; change both in the same commit. Anything not listed stays out: the rest
+ * of assets/ (placeholder art no feature displays), less/, docs/, tests/, tools/, rules/,
  * planning/, dotfiles and Node files.
  */
 const RELEASE_PATHS = [
@@ -21,6 +21,8 @@ const RELEASE_PATHS = [
   "module",
   "templates",
   "lang",
+  // Only the fonts subfolder: storyform.css loads Inter from here; OFL.txt is its licence.
+  "assets/fonts",
   "LICENSE",
   "NOTICE",
   "CHANGELOG.md"

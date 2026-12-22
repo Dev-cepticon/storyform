@@ -64,6 +64,7 @@
   "STORYFORM.WeaponProperties": "Properties",
   "STORYFORM.Weapon.Category.Melee": "Melee",
   "STORYFORM.Weapon.Category.Gun": "Gun",
+  "STORYFORM.Sheet.ChangeImage": "Change image",
 
   "STORYFORM.ArmorDR": "Damage Resistance",
   "STORYFORM.ArmorTier": "Tier",

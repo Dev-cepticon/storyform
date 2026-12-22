@@ -13,7 +13,7 @@
         display: flex; 
         justify-content: space-between; 
         align-items: center; 
-        background: rgba(0, 0, 0, 0.2); // Subtle tint
+        background: @color-surface-raised; // Subtle tint
         padding: @space-micro @space-unit;
         border-bottom: 1px solid @color-border-subtle;
 
@@ -24,7 +24,6 @@
             color: @color-brand-accent;
             background: transparent;
             border: none;
-            &:focus { box-shadow: none; }
         }
     }
 
@@ -42,7 +41,7 @@
 
     // Hover state for interactive cards (like in inventory)
     &.is-clickable:hover {
-        .glow-lift();
+        .sf-glow-lift();
         cursor: pointer;
     }
 }

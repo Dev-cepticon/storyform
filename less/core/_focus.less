@@ -1,0 +1,13 @@
+// main: ../storyform.less
+//
+// Visible keyboard focus on every focusable control (BEST_PRACTICES §7, E11).
+// Never remove focus styles elsewhere; the old card-header `:focus` override
+// that did so was deleted in E11.
+
+.storyform {
+  :is(a, button, input, select, textarea, summary, [tabindex], [data-action]):focus-visible {
+    outline: var(--sf-border-thick) solid var(--sf-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}

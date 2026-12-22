@@ -1,3 +1,5 @@
+import { toSelectOptions } from "../config.mjs";
+
 const { ItemSheetV2 } = foundry.applications.sheets;
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -29,6 +31,9 @@ export default class StoryformWeaponSheet
     context.item = this.item;
     context.system = this.item.system;
     context.editable = this.isEditable;
+    // Category options come from CONFIG (labels are i18n keys, localized by
+    // `selectOptions`), replacing hard-coded English option text (S1-12).
+    context.categoryOptions = toSelectOptions(CONFIG.STORYFORM.weaponCategories);
     context.enrichedDescription = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
       this.item.system.description ?? "",
       {

@@ -26,14 +26,15 @@ root of the zip:
 | `module/` | System code |
 | `templates/` | Sheet templates |
 | `lang/` | Localization |
+| `assets/fonts/` | The bundled Inter font that `storyform.css` loads, plus `OFL.txt`, its licence (the OFL requires the licence to ship with the font) |
 | `LICENSE` | MIT terms for the code (MIT requires the notice to travel with copies) |
 | `NOTICE` | Says MIT covers code only; rules, content and placeholder art are reserved |
 | `CHANGELOG.md` | Release notes |
 
-Never in the zip: `less/`, `docs/`, `tests/`, `tools/`, `assets/`, `rules/`,
-`planning/`, dotfiles, Node files.
+Never in the zip: `less/`, `docs/`, `tests/`, `tools/`, the rest of `assets/`,
+`rules/`, `planning/`, dotfiles, Node files.
 
-`assets/` holds placeholder concept art that no shipped feature displays.
+Apart from `assets/fonts/`, `assets/` holds placeholder concept art that no shipped feature displays.
 (The race sheet builds a banner style that points at it, but no template or
 stylesheet uses that style.) The art joins the allow-list when a feature
 actually displays it and the rights are confirmed.
@@ -41,7 +42,7 @@ actually displays it and the rights are confirmed.
 Command, run from the repo root with the tag `vX.Y.Z`:
 
 ```sh
-git archive --format=zip -o storyform-X.Y.Z.zip vX.Y.Z system.json storyform.mjs storyform.css module templates lang LICENSE NOTICE CHANGELOG.md
+git archive --format=zip -o storyform-X.Y.Z.zip vX.Y.Z system.json storyform.mjs storyform.css module templates lang assets/fonts LICENSE NOTICE CHANGELOG.md
 tar -tf storyform-X.Y.Z.zip
 ```
 

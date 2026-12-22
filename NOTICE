@@ -21,5 +21,12 @@ All rights reserved.
 Images in the assets/ folder are placeholder art. They are not covered by the
 MIT license, all rights are reserved, and they will be replaced before 1.0.
 
+Fonts
+-----
+assets/fonts/Inter-Variable.woff2 is the Inter typeface (latin subset),
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter).
+It is licensed under the SIL Open Font License, Version 1.1; the full licence
+is in assets/fonts/OFL.txt. It is not covered by the MIT license.
+
 If you would like to use Storyform rules or content beyond personal play,
 please contact the author through the project's issue tracker.

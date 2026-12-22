@@ -1,0 +1,153 @@
+// main: ../storyform.less
+//
+// Design tokens (E11, spec: planning E11_tokens_spec.md). The single source
+// of colour, type, spacing and radius values. Everything else reads them as
+// `var(--sf-*)`, directly or through the aliases in _variables.less.
+//
+// Dark is the brand default; a full light set follows Foundry v13's theme
+// classes (R-38). Contrast ratios for every text/control token are in the
+// spec (text ≥ 4.5:1, control boundaries and focus ≥ 3:1).
+//
+// This is the only LESS file allowed to contain hex or rgba() colour values.
+
+// ─── Bundled font (R-38) ────────────────────────────────────
+// Inter variable, latin subset, SIL OFL 1.1 (assets/fonts/OFL.txt). The URL is
+// relative to storyform.css at the system root. Characters outside the latin
+// range fall back to the system fonts in --sf-font-body.
+@font-face {
+  font-family: "Inter";
+  src: url("assets/fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+// ─── Theme-independent tokens ───────────────────────────────
+.sf-tokens-base() {
+  // Type
+  --sf-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sf-font-display: Georgia, "Times New Roman", serif;
+  --sf-font-size-xl: 24px;
+  --sf-font-size-lg: 18px;
+  --sf-font-size-md: 14px;
+  --sf-font-size-sm: 12px; // Minimum size: nothing smaller.
+  --sf-font-size-number: 20px;
+  --sf-line-height: 1.5;
+  --sf-label-tracking: 0.04em;
+
+  // Spacing (8px grid)
+  --sf-space-1: 4px;
+  --sf-space-2: 8px;
+  --sf-space-3: 16px;
+  --sf-space-4: 24px;
+
+  // Radius and borders
+  --sf-radius-sm: 2px;
+  --sf-radius-md: 4px;
+  --sf-radius-pill: 999px;
+  --sf-border-thin: 1px;
+  --sf-border-thick: 2px;
+}
+
+// ─── Dark colours (default) ─────────────────────────────────
+.sf-tokens-dark() {
+  --sf-surface-base: #0f1113;
+  --sf-surface-panel: #1a1d21;
+  --sf-surface-raised: #24282d;
+  --sf-surface-lifted: #2e343a;
+
+  --sf-text-bright: #f8f9fa;
+  --sf-text-body: #ced4da;
+  --sf-text-muted: #9aa3ab;
+  --sf-text-accent: #c5a059;
+
+  --sf-accent: #c5a059;
+  --sf-accent-hover: #d9b877;
+  --sf-on-accent: #0f1113;
+  --sf-brand: #08457e; // Fills only, never text on dark.
+  --sf-on-brand: #ffffff;
+  --sf-brand-tint: rgba(8, 69, 126, 0.1); // Section header band (decorative)
+
+  --sf-success: #66bb6a;
+  --sf-danger: #f26d6a;
+  --sf-info: #64b5f6;
+
+  --sf-border-subtle: #2d3136; // Decorative dividers only
+  --sf-border-control: #6b737b; // Input, select, button, checkbox outlines
+  --sf-focus: #e0b96a;
+
+  --sf-editable-bg: rgba(8, 69, 126, 0.15);
+  --sf-shadow: rgba(0, 0, 0, 0.6);
+  --sf-tag-bg: #343a40;
+  --sf-tag-text: #f8f9fa;
+  --sf-pill-bg: #9e8e6f;
+  --sf-pill-icon: #0f1113;
+}
+
+// ─── Light colours (skeleton; polish in E50) ────────────────
+.sf-tokens-light() {
+  --sf-surface-base: #f4f1ea;
+  --sf-surface-panel: #ffffff;
+  --sf-surface-raised: #e9e5dc;
+  --sf-surface-lifted: #dfd9cc;
+
+  --sf-text-bright: #14171a;
+  --sf-text-body: #2b2f33;
+  --sf-text-muted: #585f66;
+  --sf-text-accent: #7a5a1a;
+
+  --sf-accent: #7a5a1a;
+  --sf-accent-hover: #5e4512;
+  --sf-on-accent: #ffffff;
+  --sf-brand: #08457e;
+  --sf-on-brand: #ffffff;
+  --sf-brand-tint: rgba(8, 69, 126, 0.06);
+
+  --sf-success: #1b5e20;
+  --sf-danger: #b71c1c;
+  --sf-info: #0b4f8a;
+
+  --sf-border-subtle: #d6d1c6;
+  --sf-border-control: #7d848b;
+  --sf-focus: #08457e;
+
+  --sf-editable-bg: rgba(8, 69, 126, 0.08);
+  --sf-shadow: rgba(0, 0, 0, 0.18);
+  --sf-tag-bg: #e1ddd3;
+  --sf-tag-text: #14171a;
+  --sf-pill-bg: #9e8e6f;
+  --sf-pill-icon: #0f1113;
+}
+
+// ─── Where the tokens apply ─────────────────────────────────
+// Tokens are set on the OUTERMOST `.storyform` element only
+// (`:not(.storyform *)`). Legacy item templates repeat `storyform` on their
+// own root div; letting that div redefine the tokens would make it pick a
+// theme by source order instead of inheriting from its window.
+//
+// Theme sources in v13 (verify with the Session 1 probe):
+//  - an ancestor (body / interface) carrying `theme-light|theme-dark`;
+//    this also covers chat cards, which live in the chat log;
+//  - the application element itself carrying `themed theme-*`, which must
+//    win, so those rules come last at equal specificity.
+.storyform:not(.storyform *) {
+  .sf-tokens-base();
+  .sf-tokens-dark();
+}
+
+.theme-light .storyform:not(.storyform *) {
+  .sf-tokens-light();
+}
+.theme-dark .storyform:not(.storyform *) {
+  .sf-tokens-dark();
+}
+
+.storyform.themed.theme-light {
+  .sf-tokens-light();
+}
+.storyform.themed.theme-dark {
+  .sf-tokens-dark();
+}

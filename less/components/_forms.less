@@ -9,11 +9,6 @@
 
     input {
         opacity: 0; width: 0; height: 0; position: absolute;
-        
-        &:checked + .sf-slider {
-            background-color: @color-brand-accent;
-            &::before { transform: translateX(14px); }
-        }
     }
 
     .sf-slider {
@@ -22,7 +17,8 @@
         background-color: @color-surface-raised;
         transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         border-radius: @border-radius-pill;
-        border: 1px solid @color-border-subtle;
+        // Control boundary must reach 3:1 (WCAG 1.4.11); border-subtle was 1.5:1.
+        border: 1px solid @color-border-control;
 
         &::before {
             content: "";
@@ -31,10 +27,43 @@
             width: 12px;
             left: 2px;
             bottom: 1px;
-            background-color: white;
+            // Thumb at rest: text-bright contrasts with the raised track in
+            // both themes (white on light raised was 1.26:1).
+            background-color: var(--sf-text-bright);
             transition: 0.3s;
             border-radius: 50%;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+            box-shadow: 0 1px 3px @color-state-hover-shadow;
         }
+
+        // Checked state. The input sits INSIDE the .sf-slider label
+        // (item-header.hbs), so the old `input:checked + .sf-slider` sibling
+        // selector never matched and the switch never showed its state.
+        &:has(input:checked) {
+            background-color: @color-brand-accent;
+
+            &::before {
+                transform: translateX(14px);
+                background-color: var(--sf-on-accent);
+            }
+        }
+
+        // The real input is invisible, so show keyboard focus on the track.
+        &:has(input:focus-visible) {
+            outline: var(--sf-border-thick) solid var(--sf-focus);
+            outline-offset: 2px;
+        }
+    }
+}
+// A control with its visible label beside it: <label class="sf-inline-field">
+// <span>Label</span><select/input …></label> (S1-12).
+.storyform .sf-inline-field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sf-space-2);
+    white-space: nowrap;
+
+    > span {
+        color: var(--sf-text-muted);
+        font-size: var(--sf-font-size-sm);
     }
 }
