@@ -1,0 +1,11 @@
+{
+  "$comment": "Allowlist for the i18n check (tools/checks/i18n.mjs). dynamicPrefixes: keys built in code as `PREFIX${pascal(key)}`; each prefix names the constants.mjs export whose keys complete it, and every expansion must exist in lang/en.json. unusedAllowed: keys defined but not referenced literally, with the reason they stay.",
+  "dynamicPrefixes": {
+    "STORYFORM.Ability": "ABILITY_KEYS",
+    "STORYFORM.Skill": "SKILL_KEYS",
+    "STORYFORM.Size": "SIZE_KEYS",
+    "STORYFORM.Stance": "STANCE_KEYS",
+    "STORYFORM.Weapon.Category.": "WEAPON_CATEGORY_KEYS"
+  },
+  "unusedAllowed": {}
+}
