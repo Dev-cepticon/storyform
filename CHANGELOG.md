@@ -49,6 +49,9 @@ How to add an entry:
   and every status effect (18), with stable keys and English names, available
   as `CONFIG.STORYFORM.properties` and `CONFIG.STORYFORM.statuses`. Nothing
   changes at the table yet. (S1-10)
+- For developers and content authors: `docs/SCHEMA.md`, the data contract for
+  every actor and item field, the registry keys and the planned data upgrades.
+  (S1-10)
 
 ### Changed
 
