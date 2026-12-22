@@ -1,12 +1,13 @@
-// relativeUrl: true, out: "../storyform.css"
-// Compiled by Easy LESS on save → storyform.css
+// Entry point. Build with `npm run build` (lessc) → storyform.css.
+// Never edit storyform.css by hand.
 
 // ── Foundation ────────────────────────────────────────────
 // ── CORE ────────────────────────────────────────────
+@import "core/_tokens";
 @import "core/_variables";
 @import "core/_mixins";
-@import "core/_reset";
 @import "core/_typography";
+@import "core/_focus";
 // ── LAYOUT ──────────────────────────────────────────
 @import "layout/_sheet.less";
 @import "layout/_grid.less";

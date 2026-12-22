@@ -1,93 +1,70 @@
 // main: ../storyform.less
+//
+// LESS aliases for the design tokens in _tokens.less (E11).
+// Existing rules keep using these names; each one now resolves to a
+// `var(--sf-*)` token, so it follows the active theme. New code should use
+// `var(--sf-*)` directly.
+//
+// Do NOT apply LESS colour functions (lighten, darken, fade, rgba(@x, …)) to
+// these aliases: they can't operate on var(). Add a token instead.
+// No literal colour values belong in this file.
 
-// ─── 1. COLOR SEMANTICS ─────────────────────────────────────
+// ─── Colour ─────────────────────────────────────────────────
+@color-brand-primary: var(--sf-brand);
+@color-brand-accent: var(--sf-accent);
+@color-brand-glow: var(--sf-info);
+@color-accent-hover: var(--sf-accent-hover);
+@color-on-accent: var(--sf-on-accent);
+@color-on-brand: var(--sf-on-brand);
+@color-brand-tint: var(--sf-brand-tint);
 
-// BRAND & ACCENT
-@color-brand-primary:    #08457e;   // Cerulean Blue (Header/Primary)
-@color-brand-accent:     #c5a059;   // Muted Gold (Icons/Labels/Focus)
-@color-brand-glow:       #1565c0;   // Bright Blue (Interactive Tint)
+@color-surface-base: var(--sf-surface-base);
+@color-surface-panel: var(--sf-surface-panel);
+@color-surface-raised: var(--sf-surface-raised);
+@color-surface-lifted: var(--sf-surface-lifted);
 
-// SURFACE (Z-Layering)
-@color-surface-base:     #0f1113;   // Level 0: The Sheet Background
-@color-surface-panel:    #1a1d21;   // Level 1: Content Areas (Cards)
-@color-surface-raised:   #24282d;   // Level 2: Buttons/Inputs (at rest)
-@color-surface-lifted:   #2e343a;   // Level 3: The "Lightened" state for Glow
+@color-text-bright: var(--sf-text-bright);
+@color-text-body: var(--sf-text-body);
+@color-text-muted: var(--sf-text-muted);
+@color-text-gold: var(--sf-text-accent);
 
-// CONTENT (Ink)
-@color-text-bright:      #f8f9fa;   // Headings / High Contrast
-@color-text-body:        #ced4da;   // Main Body Text
-@color-text-muted:       #6c757d;   // De-emphasized Text
-@color-text-gold:        @color-brand-accent; // Semantic Label Color
+@color-border-subtle: var(--sf-border-subtle);
+@color-border-control: var(--sf-border-control);
+@color-border-focus: var(--sf-focus);
+@color-state-hover-shadow: var(--sf-shadow);
+@color-state-editable-bg: var(--sf-editable-bg);
 
-// INTERFACE STATES
-@color-border-subtle:    #2d3136;   // Panel dividers
-@color-border-focus:     @color-brand-accent; // Gold focus rings
-@color-state-hover-shadow: rgba(0, 0, 0, 0.6); // The "Dark" part of the glow
-@color-state-editable-bg:  rgba(8, 69, 126, 0.15); // Edit mode tint
+@color-status-success: var(--sf-success);
+@color-status-danger: var(--sf-danger);
+@color-tag-neutral-bg: var(--sf-tag-bg);
+@color-tag-neutral-text: var(--sf-tag-text);
+@color-pill-bg: var(--sf-pill-bg);
+@color-pill-icon: var(--sf-pill-icon);
 
-// FUNCTIONAL STATUS
-@color-status-success:   #2e7d32;   // HP Bar / Positive
-@color-status-danger:    #c62828;   // Hit Dice / Delete Hover
-@color-tag-neutral-bg:   #343a40;   // Solid Dark Gray Tags
-@color-tag-neutral-text: #f8f9fa;   // White Tag Text
+// ─── Typography ─────────────────────────────────────────────
+@font-display: var(--sf-font-display);
+@font-body: var(--sf-font-body);
 
-// ─── 2. TYPOGRAPHY (Analog-Modern Mix) ──────────────────────
-@font-display:   "Georgia", serif;       // Lore/Headings
-@font-body:      "Inter", sans-serif;    // Readability
+@font-size-xl: var(--sf-font-size-xl);
+@font-size-lg: var(--sf-font-size-lg);
+@font-size-md: var(--sf-font-size-md);
+@font-size-sm: var(--sf-font-size-sm);
 
-@font-size-xl:   24px; // Main Headings
-@font-size-lg:   18px; // Section Sub-headings
-@font-size-md:   13px; // Standard Body
-@font-size-sm:   11px; // Labels/Small Tags
+// ─── Spacing ────────────────────────────────────────────────
+@space-micro: var(--sf-space-1);
+@space-unit: var(--sf-space-2);
+@space-block: var(--sf-space-3);
+@space-layout: var(--sf-space-4);
 
-// ─── 3. GRID & SPACING (8px Base) ──────────────────────────
-@space-micro:    4px;  // Micro-alignment
-@space-unit:     8px;  // The Primary Grid
-@space-block:    16px; // Internal Padding
-@space-layout:   24px; // External Margins
+// ─── Radius and borders ─────────────────────────────────────
+@border-radius-sm: var(--sf-radius-sm);
+@border-radius-md: var(--sf-radius-md);
+@border-radius-pill: var(--sf-radius-pill);
+@border-width-thin: var(--sf-border-thin);
+@border-width-thick: var(--sf-border-thick);
 
-// ─── 4. SIZING & RADII ──────────────────────────────────────
-@border-radius-sm: 2px; // Sharp, modern feel
-@border-radius-md: 4px; // For larger panels
-@border-radius-pill: 20px;
-@border-width-thin: 1px;
-@border-width-thick: 2px;
-
-// Image sizes (S0-19: legacy item-sheet and Gear-tab images had no size rule)
-@size-item-img:      64px;  // Item sheet header image
-@size-list-img:      24px;  // Item row icon in actor lists
-@size-actor-portrait: 30px; // Character header portrait (current size kept)
-
-// ─── PILL BUTTON ──────────────────────
-@color-pill-bg:          #9e8e6f;   // The tan/khaki from your screenshot
-@color-pill-icon:        #ffffff;
-
-// ─── 4. CORE MIXINS (Reusable Logic) ────────────────────────
-
-// The "Interactive Lift" Combo
-.glow-lift() {
-    background-color: @color-surface-lifted;
-    box-shadow: 0 4px 12px @color-state-hover-shadow;
-    transition: all 0.2s ease-in-out;
-}
-
-// The Brand Icon Style
-.icon-functional() {
-    color: @color-brand-accent;
-    cursor: pointer;
-    &:hover {
-        color: lighten(@color-brand-accent, 15%);
-        filter: drop-shadow(0 0 4px rgba(197, 160, 89, 0.4));
-    }
-}
-
-// Solid Neutral Tag
-.tag-neutral() {
-    background: @color-tag-neutral-bg;
-    color: @color-tag-neutral-text;
-    padding: 2px 6px;
-    border-radius: 2px;
-    font-size: @font-size-sm;
-    font-weight: bold;
-    text-transform: uppercase;
-}
+// ─── Image sizes (not themeable; plain LESS values) ─────────
+// S0-19: legacy item-sheet and Gear-tab images had no size rule.
+@size-item-img: 64px; // Item sheet header image
+@size-list-img: 24px; // Item row icon in actor lists
+@size-actor-portrait: 30px; // Character header portrait (reworked in E28)

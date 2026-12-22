@@ -25,8 +25,18 @@ How to add an entry:
   and Hero Dice now lives in one unit-tested module (`module/rules/`). Nothing
   changes at the table yet; sheets and rolls switch to it in later stories.
   (S1-05)
+- Sheets, dialogs and chat cards follow Foundry's light or dark theme. Dark
+  stays the default look. (S1-11)
+- The Inter font now ships with the system (SIL Open Font License), so text
+  looks the same on every computer. (S1-11)
+- A visible focus outline when you move through a sheet with the keyboard.
+  (S1-11)
 
 ### Changed
+
+- Easier-to-read text: body text is slightly larger (14px, labels 12px), and
+  grey hint text, success/failure colours and control outlines meet
+  accessibility contrast levels. (S1-11)
 
 - Labels for abilities, skills, sizes and NPC stances now follow the user's
   language at display time. Modules can add to these lists while Foundry
