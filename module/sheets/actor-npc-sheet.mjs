@@ -1,5 +1,6 @@
 import { rollSkill, rollAttack, rollAbilityCheck } from "../rolls/skill-roll.mjs"; //TODO: Add rolls to npc sheet
 import { log } from "../utility/utility.mjs";
+import { toSelectOptions } from "../config.mjs";
 
 const { ActorSheetV2 } = foundry.applications.sheets;
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -100,23 +101,15 @@ export default class StoryformNpcSheet
         context.system = this.actor.system;
         context.flags = this.actor.flags;
         //context.tabs = this._getTabs();
+        // Choice lists come from CONFIG (i18n keys); actor-npc.hbs passes
+        // localize=true to selectOptions.
         context.config = {
-            actorSizes: {
-                "tiny": "STORYFORM.SizeTiny",
-                "small": "STORYFORM.SizeSmall",
-                "medium": "STORYFORM.SizeMedium",
-                "large": "STORYFORM.SizeLarge",
-                "huge": "STORYFORM.SizeHuge"
-            },
-            stances: {
-                "friendly": "STORYFORM.StanceFriendly",
-                "neutral": "STORYFORM.StanceNeutral",
-                "hostile": "STORYFORM.StanceHostile"
-            }
+            actorSizes: toSelectOptions(CONFIG.STORYFORM.sizes),
+            stances: toSelectOptions(CONFIG.STORYFORM.stances)
         };
 
         context.abilityLabels = Object.fromEntries(
-          CONFIG.STORYFORM.abilities.map(a => [a.key, a.label])
+          CONFIG.STORYFORM.abilities.map(a => [a.key, game.i18n.localize(a.label)])
         );
 
         // actor-npc.hbs renders `enrichedBiography`, but nothing prepared it,

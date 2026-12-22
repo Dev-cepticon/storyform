@@ -1,5 +1,22 @@
 import { buildAttributesSchema , buildAbilitiesSchema, buildSkillsSchema } from "./shared-schema.mjs";
 import { log } from "../utility/utility.mjs";
+import { ABILITY_KEYS, SKILLS_BY_ABILITY, SKILL_ABILITY, RULES } from "../constants.mjs";
+import { abilityLabelKey } from "../config.mjs";
+
+/**
+ * Skill points an ability grants: (base − ability DC) × multiplier (file 02, step 3).
+ * TODO(E05): move to module/rules; TODO(E08b, R-04): use the post-race DC.
+ * @param {number} abilityDC
+ * @returns {number}
+ */
+const skillPointPool = (abilityDC) => (RULES.skillPointBase - abilityDC) * RULES.skillPointMultiplier;
+
+/**
+ * Skill points spent to lower a skill from the start DC to `skillDC`.
+ * @param {number} skillDC
+ * @returns {number}
+ */
+const skillPointCost = (skillDC) => RULES.skillStartDC - skillDC;
 
 export default class CharacterData extends foundry.abstract.TypeDataModel {
 
@@ -66,13 +83,10 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
 
     //Aggregate Modifiers
     const mods = {
-      abilities: { str: 0, dex: 0, int: 0, cha: 0 },
+      abilities: Object.fromEntries(ABILITY_KEYS.map((key) => [key, 0])),
       skills: {}
     };
-    this.abilities.str.skillPointsSpent = 0;
-    this.abilities.dex.skillPointsSpent = 0;
-    this.abilities.int.skillPointsSpent = 0;
-    this.abilities.cha.skillPointsSpent = 0;
+    for (const key of ABILITY_KEYS) this.abilities[key].skillPointsSpent = 0;
 
     // Race Modifiers
     if (raceItem) {
@@ -89,24 +103,24 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
 
     });
 
-    // Logic: DC = Math.max(8, BaseDC) + Modifiers
+    // Logic: DC = max(floor, stored DC) + modifiers
     // Process Abilities
     for (let [id, ability] of Object.entries(this.abilities)) {
 
-      const base = Math.max(8, ability.dc);
+      const base = Math.max(RULES.abilityRolledFloor, ability.dc);
       ability.total = base + (mods.abilities[id] || 0);
-      ability.skillPoints = (20 - base) * 3;
+      ability.skillPoints = skillPointPool(base);
       ability.dc = base// + (mods.abilities[id] || 0);
     }
 
     // Process Skills
     for (let [id, skill] of Object.entries(this.skills)) {
-      const base = Math.max(8, skill.dc);
+      const base = Math.max(RULES.skillBuyFloor, skill.dc);
 
       skill.total = base + (mods.skills[id] || 0);
-      const cost = 20 - base;
+      const cost = skillPointCost(base);
 
-      const mapping = CONFIG.STORYFORM.skillAbilityMap[id] ?? null;
+      const mapping = SKILL_ABILITY[id] ?? null;
 
       if (this.abilities[mapping]) {
         this.abilities[mapping].skillPointsSpent += cost;
@@ -129,13 +143,16 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
     const abilities = foundry.utils.mergeObject(this.abilities, changed.system?.abilities || {}, { inplace: false });
     const skills = foundry.utils.mergeObject(this.skills, changed.system?.skills || {}, { inplace: false });
 
-    for (const { key: abilityKey } of CONFIG.STORYFORM.abilities) {
-      const limit = (20 - abilities[abilityKey].dc) * 3;
-      const spent = CONFIG.STORYFORM.skillsByAbility[abilityKey]
-        .reduce((sum, { key }) => sum + (20 - skills[key].dc), 0);
+    for (const abilityKey of ABILITY_KEYS) {
+      const limit = skillPointPool(abilities[abilityKey].dc);
+      const spent = SKILLS_BY_ABILITY[abilityKey]
+        .reduce((sum, key) => sum + skillPointCost(skills[key].dc), 0);
       if (spent > limit) {
-        const label = game.i18n.localize(`STORYFORM.Ability${abilityKey.capitalize()}`);
-        ui.notifications.warn(`Warning: ${label} Skill Points exceeded! (${spent}/${limit})`);
+        ui.notifications.warn(game.i18n.format("STORYFORM.Warning.SkillPointsExceeded", {
+          ability: game.i18n.localize(abilityLabelKey(abilityKey)),
+          spent,
+          limit
+        }));
       }
     }
     return true;

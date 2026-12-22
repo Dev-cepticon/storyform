@@ -1,3 +1,5 @@
+import { WEAPON_CATEGORY_KEYS } from "../constants.mjs";
+
 export default class WeaponData extends foundry.abstract.TypeDataModel {
 
   static defineSchema() {
@@ -23,7 +25,7 @@ export default class WeaponData extends foundry.abstract.TypeDataModel {
       category: new StringField({
         required: true,
         initial: "melee",
-        choices: ["melee", "gun"],
+        choices: [...WEAPON_CATEGORY_KEYS],
         label: "STORYFORM.WeaponCategory"
       }),
 

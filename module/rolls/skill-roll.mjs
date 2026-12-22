@@ -1,4 +1,6 @@
 import { log } from "../utility/utility.mjs";
+import { SKILLS_BY_ABILITY, RULES } from "../constants.mjs";
+import { abilityLabelKey, skillLabelKey } from "../config.mjs";
 
 /** Damage formula used when a weapon has neither its own nor a tier default. */
 const FALLBACK_DAMAGE_FORMULA = "1d4";
@@ -18,7 +20,7 @@ const FALLBACK_DAMAGE_FORMULA = "1d4";
 async function getRollOptions({ label, dc, heroDice, attackIndex = 0 }) {
     //calculate the DC penalty for multi-attacks
     const { DialogV2 } = foundry.applications.api
-    const attackPenalty = attackIndex * 2;
+    const attackPenalty = attackIndex * RULES.attackPenaltyStep;
     const effectiveDC = dc + attackPenalty;
 
     log(`Opening Roll Dialog for ${label} (Base DC: ${dc}, Penalty: ${attackPenalty})`);
@@ -114,15 +116,14 @@ export async function rollSkill(actor, skillKey, options = {}) {
     }
 
     // Build the display label from localization
-    const labelKey = `STORYFORM.Skill${skillKey.charAt(0).toUpperCase()}${skillKey.slice(1)}`;
-    const label = options.label ?? game.i18n.localize(labelKey) ?? skillKey;
+    const label = options.label ?? game.i18n.localize(skillLabelKey(skillKey));
 
     log(`Rolling Skill: ${label} for ${actor.name}`);
 
     // Base DC + any situational modifier the GM has applied
     const baseDC = (options.dcOverride ?? skill.total) + (options.dcModifier ?? 0);
     const attackIndex = options.attackIndex ?? 0;
-    const attackPenalty = attackIndex * 2;
+    const attackPenalty = attackIndex * RULES.attackPenaltyStep;
     const effectiveDC = baseDC + attackPenalty;
 
     const currentHeroDice = actor.system.attributes.herodice.value;
@@ -156,7 +157,7 @@ export async function rollSkill(actor, skillKey, options = {}) {
     // Always roll 1d20
     // Add one d6 per Hero Die spent
     const formula = heroDiceSpend > 0
-        ? `1d20 + ${heroDiceSpend}d6`
+        ? `1d20 + ${heroDiceSpend}${RULES.heroDie}`
         : "1d20";
 
     const roll = await new Roll(formula).evaluate();
@@ -167,9 +168,10 @@ export async function rollSkill(actor, skillKey, options = {}) {
 
     // ── Determine result ──────────────────────────────────
 
-    const isCritical = d20 === 20;
-    const isFumble = d20 === 1;
-    const isSuccess = total > effectiveDC;
+    const isCritical = d20 === RULES.critDie;
+    const isFumble = d20 === RULES.fumbleDie;
+    // R-01: the total must exceed the DC ("gt"); "gte" is the optional rule.
+    const isSuccess = RULES.successComparator === "gte" ? total >= effectiveDC : total > effectiveDC;
 
     let resultKey;
     if (isCritical) resultKey = "STORYFORM.RollCriticalSuccess";
@@ -360,8 +362,7 @@ export async function rollAbilityCheck(actor, abilityKey, dcModifier = 0) {
     }
 
     // Build a localized label e.g. "Strength Check"
-    const labelKey = `STORYFORM.Ability${abilityKey.charAt(0).toUpperCase()}${abilityKey.slice(1)}`;
-    const label = `${game.i18n.localize(labelKey)} Check`;
+    const label = `${game.i18n.localize(abilityLabelKey(abilityKey))} Check`;
 
     // Map ability to a representative skill so rollSkill can
     // find the actor's skills object — but we override the DC
@@ -380,5 +381,5 @@ export async function rollAbilityCheck(actor, abilityKey, dcModifier = 0) {
  * Used when a GM calls for a raw ability check.
  */
 function _abilityToSkill(abilityKey) {
-    return CONFIG.STORYFORM.skillsByAbility[abilityKey]?.[0]?.key ?? "athletics";
+    return SKILLS_BY_ABILITY[abilityKey]?.[0] ?? SKILLS_BY_ABILITY.str[0];
 }

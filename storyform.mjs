@@ -28,16 +28,18 @@ import { rollSkill, rollAttack, rollAbilityCheck }
   from "./module/rolls/skill-roll.mjs";
 
 import { log } from "./module/utility/utility.mjs";
-import { registerSystemConfig } from "./module/utility/config.mjs";
-
-Hooks.once("i18nInit", () => {
-  registerSystemConfig();
-  log("Storyform | System config registered (i18nInit).");
-});
+import { registerSystemConfig } from "./module/config.mjs";
+import { registerSettings } from "./module/settings.mjs";
+import { ACTOR_TYPES, ITEM_TYPES } from "./module/constants.mjs";
 
 // ── Initialization Hook ────────────────────────────────────
 Hooks.once("init", () => {
-  log("Storyform | Initializing system");
+  // Config and settings first: data models and sheets read them. CONFIG is
+  // built here (not at i18nInit) with i18n keys, so modules can extend it at
+  // init and labels are localized at render time.
+  registerSystemConfig();
+  registerSettings();
+  log("Initializing system");
 
   log("Preloading templates and registering helpers...");
   preloadHandlebarsTemplates();
@@ -71,7 +73,7 @@ Hooks.once("init", () => {
   ];
 
   ActorsCollection.unregisterSheet("core", foundry.appv1.sheets.ActorSheet, {
-    types: ["character", "npc"]
+    types: [...ACTOR_TYPES]
   });
 
   for (const [sheet, type, label] of actorSheets) {
@@ -85,7 +87,7 @@ Hooks.once("init", () => {
   log("Actor sheets registered.");
 
   ItemsCollection.unregisterSheet("core", foundry.appv1.sheets.ItemSheet, {
-    types: ["weapon", "armor", "class", "race", "background", "derp"]
+    types: [...ITEM_TYPES]
   });
 
   const itemSheets = [

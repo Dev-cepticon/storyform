@@ -62,6 +62,8 @@
   "STORYFORM.WeaponTier": "Tier",
   "STORYFORM.WeaponCategory": "Category",
   "STORYFORM.WeaponProperties": "Properties",
+  "STORYFORM.Weapon.Category.Melee": "Melee",
+  "STORYFORM.Weapon.Category.Gun": "Gun",
 
   "STORYFORM.ArmorDR": "Damage Resistance",
   "STORYFORM.ArmorTier": "Tier",
@@ -108,6 +110,9 @@
   "STORYFORM.RollCriticalSuccess": "Critical Success!",
   "STORYFORM.RollCriticalFailure": "Critical Failure!",
   "STORYFORM.Roll.InvalidDamageFormula": "{weapon} has an invalid damage formula \"{formula}\". Damage was not rolled.",
+  "STORYFORM.Warning.SkillPointsExceeded": "{ability} skill points exceeded ({spent}/{limit}).",
+  "STORYFORM.Settings.DebugLogging.Name": "Debug logging",
+  "STORYFORM.Settings.DebugLogging.Hint": "Write Storyform troubleshooting messages to the browser console (F12). Takes effect immediately. Leave off during play.",
 
   "STORYFORM.HeroDiceSpend": "Spend Hero Dice",
   "STORYFORM.HeroDiceEarn": "Earn Hero Die",
